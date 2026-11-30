@@ -28,28 +28,7 @@ export const CATEGORY_LIST = [
 ];
 export const CATEGORIES = CATEGORY_LIST.map((c) => c.name);
 
-/**
- * Customer testimonials shown on the home page.
- * SAMPLE TEXT: replace these with real messages from real customers (with their permission)
- * before the site goes public. Delete all of them to hide the section.
- */
-export const TESTIMONIALS = [
-  {
-    quote: "The prawns came properly frozen and cleaned. I didn't have to do anything but cook. My family loved it.",
-    name: "Aisha",
-    area: "Nassarawa GRA",
-  },
-  {
-    quote: "I order my month's chicken and turkey in one go now. Delivery was on time and everything was well packed.",
-    name: "Hauwa",
-    area: "Tarauni",
-  },
-  {
-    quote: "Ordering on WhatsApp is so easy. They confirmed my order in minutes and the beef was fresh.",
-    name: "Chidinma",
-    area: "Sabon Gari",
-  },
-];
+// Customer testimonials are added from the admin panel (Admin -> Testimonials).
 
 /** Stored value -> what the admin sees. */
 export const STATUS_LABEL = {

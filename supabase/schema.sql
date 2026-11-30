@@ -76,6 +76,40 @@ create policy "Admins can update product images" on storage.objects for update u
 create policy "Admins can delete product images" on storage.objects for delete using (bucket_id = 'product-images' and public.is_admin());
 
 -- ---------------------------------------------------------------------
+-- Testimonials (added and managed from the admin panel)
+-- ---------------------------------------------------------------------
+create table if not exists public.testimonials (
+  id            uuid primary key default gen_random_uuid(),
+  name          text not null,
+  area          text,
+  quote         text not null check (char_length(quote) <= 400),
+  rating        int  not null default 5 check (rating between 1 and 5),
+  is_published  boolean not null default true,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
+create index if not exists testimonials_created_idx on public.testimonials (created_at desc);
+
+drop trigger if exists testimonials_touch on public.testimonials;
+create trigger testimonials_touch before update on public.testimonials
+for each row execute function public.touch_updated_at();
+
+alter table public.testimonials enable row level security;
+
+drop policy if exists "Public can view published testimonials" on public.testimonials;
+drop policy if exists "Admins can view all testimonials"       on public.testimonials;
+drop policy if exists "Admins can insert testimonials"         on public.testimonials;
+drop policy if exists "Admins can update testimonials"         on public.testimonials;
+drop policy if exists "Admins can delete testimonials"         on public.testimonials;
+
+create policy "Public can view published testimonials" on public.testimonials for select using (is_published);
+create policy "Admins can view all testimonials"       on public.testimonials for select using (public.is_admin());
+create policy "Admins can insert testimonials"         on public.testimonials for insert with check (public.is_admin());
+create policy "Admins can update testimonials"         on public.testimonials for update using (public.is_admin()) with check (public.is_admin());
+create policy "Admins can delete testimonials"         on public.testimonials for delete using (public.is_admin());
+
+-- ---------------------------------------------------------------------
 -- Starter products (the ones the site already had). Edit or delete them
 -- from the admin panel. Running this file again re-adds any you deleted,
 -- so delete this block first if you run it a second time.

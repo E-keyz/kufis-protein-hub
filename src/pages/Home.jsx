@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BadgePercent, CalendarDays, Coins, Package, Quote, Search, ShieldCheck, Snowflake, Star, Truck, X } from "lucide-react";
 import { useProducts } from "../context/ProductsContext";
 import ProductCard from "../components/ProductCard";
 import HeroCarousel from "../components/HeroCarousel";
 import { WhatsAppIcon } from "../components/Brand";
-import { CATEGORIES, CATEGORY_LIST, DELIVERY_AREA, TESTIMONIALS } from "../config";
+import { CATEGORIES, CATEGORY_LIST, DELIVERY_AREA } from "../config";
+import { fetchPublishedTestimonials } from "../lib/testimonials";
 import { helloLink, whatsappLink } from "../lib/whatsapp";
 
 /* ---------- Trust strip ---------- */
@@ -37,9 +38,9 @@ function TrustStrip() {
 /* ---------- Shop by category ---------- */
 function ShopByCategory({ counts, active, onPick }) {
   return (
-    <section className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 md:pt-20">
-      <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">Shop by category</h2>
-      <div className="mt-7 grid grid-cols-4 gap-2.5 sm:gap-4 lg:grid-cols-8">
+    <section className="mx-auto max-w-7xl px-5 pt-12 sm:px-8 md:pt-16">
+      <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Shop by category</h2>
+      <div className="no-scrollbar -mx-5 mt-5 flex gap-2.5 overflow-x-auto px-5 pb-3 pt-1 sm:mx-0 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0 lg:flex-nowrap lg:justify-between">
         {CATEGORY_LIST.map((c) => {
           const isActive = active === c.name;
           return (
@@ -47,17 +48,19 @@ function ShopByCategory({ counts, active, onPick }) {
               key={c.name}
               onClick={() => onPick(isActive ? "All" : c.name)}
               aria-pressed={isActive}
-              className={`group flex flex-col items-center rounded-2xl bg-white p-1.5 pb-3 text-center shadow-tile ring-1 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-2 sm:pb-3.5 ${
+              className={`group flex w-[88px] shrink-0 flex-col items-center rounded-2xl bg-white p-1.5 pb-2.5 text-center shadow-tile ring-1 transition duration-300 hover:-translate-y-0.5 hover:shadow-soft sm:w-[108px] lg:w-[120px] ${
                 isActive ? "ring-2 ring-gold" : "ring-line hover:ring-navy-light"
               }`}
             >
-              <span className="block aspect-square w-full overflow-hidden rounded-xl bg-mist-soft">
+              <span className="block aspect-[4/3] w-full overflow-hidden rounded-xl bg-mist-soft">
                 <img src={c.photo} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
               </span>
-              <span className="mt-2 text-[13px] font-semibold leading-tight text-ink sm:mt-3 sm:text-[15px]">{c.name}</span>
-              <span className="mt-0.5 hidden text-xs text-ink-faint sm:block">
-                {counts[c.name] ? `${counts[c.name]} item${counts[c.name] === 1 ? "" : "s"}` : "Ask us"}
-              </span>
+              <span className="mt-2 text-xs font-semibold leading-tight text-ink sm:text-[13px]">{c.name}</span>
+              {counts[c.name] > 0 && (
+                <span className="mt-0.5 text-[11px] text-ink-faint">
+                  {counts[c.name]} item{counts[c.name] === 1 ? "" : "s"}
+                </span>
+              )}
             </button>
           );
         })}
@@ -265,27 +268,36 @@ function HowItWorks() {
 }
 
 /* ---------- Testimonials ---------- */
+// Shows the newest published testimonials. Hidden entirely until the owner adds one in the admin.
+const MAX_TESTIMONIALS = 6;
+
 function Testimonials() {
-  if (!TESTIMONIALS.length) return null;
+  const [items, setItems] = useState([]);
+  useEffect(() => {
+    fetchPublishedTestimonials()
+      .then((rows) => setItems(rows.slice(0, MAX_TESTIMONIALS)))
+      .catch(() => setItems([]));
+  }, []);
+  if (!items.length) return null;
   return (
     <section className="-mb-24 mt-24 bg-mist-soft">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-20">
         <h2 className="font-display text-4xl font-bold text-ink sm:text-5xl">What our customers say</h2>
         <ul className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
-          {TESTIMONIALS.map((t) => (
-            <li key={t.name} className="relative w-[85%] shrink-0 snap-center rounded-3xl bg-white p-7 shadow-tile ring-1 ring-line md:w-auto">
+          {items.map((t) => (
+            <li key={t.id} className="relative w-[85%] shrink-0 snap-center rounded-3xl bg-white p-7 shadow-tile ring-1 ring-line md:w-auto">
               <Quote className="absolute right-6 top-6 h-10 w-10 text-mist" aria-hidden="true" />
-              <div className="flex gap-0.5 text-gold" aria-label="5 out of 5 stars">
+              <div className="flex gap-0.5 text-gold" aria-label={`${t.rating} out of 5 stars`}>
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-[18px] w-[18px] fill-current" />
+                  <Star key={i} className={`h-[18px] w-[18px] ${i < t.rating ? "fill-current" : "text-line"}`} />
                 ))}
               </div>
               <blockquote className="mt-4 text-lg leading-relaxed text-ink">“{t.quote}”</blockquote>
               <div className="mt-6 flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-navy font-display text-lg font-bold text-gold-bright">{t.name[0]}</span>
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-navy font-display text-lg font-bold text-gold-bright">{t.name[0]?.toUpperCase()}</span>
                 <div>
                   <p className="font-semibold text-ink">{t.name}</p>
-                  <p className="text-sm text-ink-soft">{t.area}</p>
+                  {t.area && <p className="text-sm text-ink-soft">{t.area}</p>}
                 </div>
               </div>
             </li>

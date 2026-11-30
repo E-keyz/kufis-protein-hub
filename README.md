@@ -9,6 +9,7 @@ Built with React + Vite + Tailwind; products and photos live in Supabase. Hosted
 - **Product pages** (`/product/<name>`): photo gallery, quantity, nutrition, "Order just this" on WhatsApp. Every product has its own shareable link.
 - **Basket and checkout** (`/checkout`): the basket is remembered on the shopper's phone. Checkout collects name, phone and address, then opens WhatsApp with the whole order written out. No online payment; you confirm the total on WhatsApp.
 - **Admin** (`/admin`, not linked from the shop): sign in, add, edit and delete products, upload photos (shrunk automatically, drag and drop, pick the cover), set Available / Sold out / Hidden, feature products on the front page. Unsaved new products are kept as a draft if the page is closed.
+- **Testimonials** (Admin -> Testimonials): add, edit, hide or delete customer quotes with a star rating. The newest 6 that are switched on show on the home page; the section stays hidden until the first one is added.
 
 ## Before going live
 1. **WhatsApp number**: open `src/config.js` and set `BUSINESS_WHATSAPP` (e.g. `08031234567`). Until it's set, WhatsApp asks the shopper who to send the order to.
@@ -23,7 +24,7 @@ Without Supabase keys the site runs in **practice mode**: the shop shows the sta
 
 ## 1. Supabase
 1. Create a project at supabase.com.
-2. SQL Editor -> New query -> paste `supabase/schema.sql` -> Run. This creates the products table, photo storage, security rules and the six starter products.
+2. SQL Editor -> New query -> paste `supabase/schema.sql` -> Run. This creates the products and testimonials tables, photo storage, security rules and the six starter products.
 3. Authentication -> Users -> Add user (the owner's email + a strong password, tick "Auto confirm"). Then Authentication -> Sign In / Providers -> turn OFF "Allow new users to sign up".
 4. Make that account an admin (SQL Editor, with the real email):
    ```sql

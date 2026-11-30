@@ -11,6 +11,7 @@ import Checkout from "./pages/Checkout";
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
 const AdminProducts = lazy(() => import("./admin/AdminProducts"));
 const ProductForm = lazy(() => import("./admin/ProductForm"));
+const AdminTestimonials = lazy(() => import("./admin/AdminTestimonials"));
 
 function NotFound() {
   return (
@@ -54,6 +55,7 @@ export default function App() {
           <Route index element={<AdminProducts />} />
           <Route path="new" element={<ProductForm />} />
           <Route path="edit/:id" element={<ProductForm key="edit" />} />
+          <Route path="testimonials" element={<AdminTestimonials />} />
         </Route>
       </Routes>
     </BrowserRouter>

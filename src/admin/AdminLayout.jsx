@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { ExternalLink, FlaskConical, LogOut } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { ExternalLink, FlaskConical, LogOut, MessageSquareQuote, Package } from "lucide-react";
 import { isDemo, isSupabaseConfigured, supabase } from "../lib/supabase";
 import { Logo } from "../components/Brand";
 import AdminLogin from "./AdminLogin";
@@ -127,6 +127,29 @@ export default function AdminLayout() {
               )}
             </div>
           </div>
+          {signedIn && (
+            <nav className="mx-auto flex max-w-6xl gap-1 px-3 sm:px-6" aria-label="Admin sections">
+              {[
+                { to: "/admin", label: "Products", icon: Package, end: true },
+                { to: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+              ].map(({ to, label, icon: Icon, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  className={({ isActive }) =>
+                    `relative inline-flex items-center gap-2 px-3 py-3 text-[15px] font-semibold transition-colors ${
+                      isActive || (end && pathname.startsWith("/admin/edit")) || (end && pathname === "/admin/new")
+                        ? "text-navy after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-gold"
+                        : "text-ink-soft hover:text-navy"
+                    }`
+                  }
+                >
+                  <Icon className="h-4 w-4" /> {label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
         </header>
         {body}
       </div>
