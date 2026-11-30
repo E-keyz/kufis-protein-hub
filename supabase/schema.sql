@@ -1,0 +1,114 @@
+-- =====================================================================
+-- KUFI'S PROTEIN HUB - Supabase setup (run once: SQL Editor -> New query -> Run)
+-- Safe to run again: it won't duplicate anything.
+-- =====================================================================
+
+create table if not exists public.products (
+  id           uuid primary key default gen_random_uuid(),
+  slug         text unique not null,
+  name         text not null,
+  category     text not null default 'Seafood',
+  price        bigint not null check (price >= 0),
+  unit         text not null default '1kg',
+  badge        text,
+  description  text,
+  origin       text,
+  nutrition    jsonb not null default '[]'::jsonb,
+  images       text[] not null default '{}',
+  status       text not null default 'available'
+               check (status in ('available','sold_out','hidden')),
+  is_featured  boolean not null default false,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+create index if not exists products_created_idx on public.products (created_at desc);
+create index if not exists products_status_idx  on public.products (status);
+
+create or replace function public.touch_updated_at() returns trigger as $$
+begin new.updated_at = now(); return new; end;
+$$ language plpgsql;
+
+drop trigger if exists products_touch on public.products;
+create trigger products_touch before update on public.products
+for each row execute function public.touch_updated_at();
+
+-- Admins: only accounts listed here can change products
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+
+create or replace function public.is_admin() returns boolean
+language sql security definer set search_path = public stable as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+-- Row Level Security
+alter table public.products enable row level security;
+alter table public.admins   enable row level security;
+
+drop policy if exists "Public can view shop products" on public.products;
+drop policy if exists "Admins can view all products"  on public.products;
+drop policy if exists "Admins can insert products"    on public.products;
+drop policy if exists "Admins can update products"    on public.products;
+drop policy if exists "Admins can delete products"    on public.products;
+drop policy if exists "Admins can read own row"       on public.admins;
+
+create policy "Public can view shop products" on public.products for select using (status in ('available','sold_out'));
+create policy "Admins can view all products"  on public.products for select using (public.is_admin());
+create policy "Admins can insert products"    on public.products for insert with check (public.is_admin());
+create policy "Admins can update products"    on public.products for update using (public.is_admin()) with check (public.is_admin());
+create policy "Admins can delete products"    on public.products for delete using (public.is_admin());
+create policy "Admins can read own row"       on public.admins   for select using (user_id = auth.uid());
+
+-- Photo storage (public bucket; only admins can upload or delete)
+insert into storage.buckets (id, name, public) values ('product-images', 'product-images', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public can view product images"   on storage.objects;
+drop policy if exists "Admins can upload product images" on storage.objects;
+drop policy if exists "Admins can update product images" on storage.objects;
+drop policy if exists "Admins can delete product images" on storage.objects;
+
+create policy "Public can view product images"   on storage.objects for select using (bucket_id = 'product-images');
+create policy "Admins can upload product images" on storage.objects for insert with check (bucket_id = 'product-images' and public.is_admin());
+create policy "Admins can update product images" on storage.objects for update using (bucket_id = 'product-images' and public.is_admin());
+create policy "Admins can delete product images" on storage.objects for delete using (bucket_id = 'product-images' and public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- Starter products (the ones the site already had). Edit or delete them
+-- from the admin panel. Running this file again re-adds any you deleted,
+-- so delete this block first if you run it a second time.
+-- ---------------------------------------------------------------------
+insert into public.products (slug, name, category, price, unit, badge, is_featured, images, description, origin, nutrition) values
+('fresh-jumbo-prawns', 'Fresh Jumbo Prawns', 'Seafood', 12000, '1kg', 'Fresh catch', true,
+  array['https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?q=80&w=1200&auto=format&fit=crop'],
+  'Freshly harvested jumbo prawns, picked for a firm bite and sweet, clean flavour. Lovely grilled with garlic butter, steamed, or stirred into a pot of seafood okra.',
+  'From Atlantic coastal waters, brought to Kano on an unbroken cold chain.',
+  '[{"label":"Calories","value":"99 kcal"},{"label":"Protein","value":"24g"},{"label":"Fat","value":"0.3g"},{"label":"Carbohydrates","value":"0.2g"}]'),
+('premium-whole-chicken', 'Premium Whole Chicken', 'Chicken', 5500, 'per bird', null, true,
+  array['https://images.unsplash.com/photo-1587593810167-a84920ea0781?q=80&w=1200&auto=format&fit=crop'],
+  'A whole chicken, cleaned, chilled and ready for your pot. Roast it for Sunday lunch, grill it, or cut it up for pepper soup.',
+  'Raised and processed locally, kept chilled until it reaches your door.',
+  '[{"label":"Calories","value":"239 kcal"},{"label":"Protein","value":"27g"},{"label":"Fat","value":"14g"},{"label":"Carbohydrates","value":"0g"}]'),
+('premium-beef-cuts', 'Premium Beef Cuts', 'Beef & More', 4500, '1kg', 'Prime cut', true,
+  array['https://images.unsplash.com/photo-1603048297172-c92544798d5a?q=80&w=1200&auto=format&fit=crop'],
+  'Hand-picked beef, trimmed and portioned for stews, suya-style grilling or a slow roast. Rich flavour, consistent quality.',
+  'From butchers we trust, kept cold from the block to your kitchen.',
+  '[{"label":"Calories","value":"250 kcal"},{"label":"Protein","value":"26g"},{"label":"Fat","value":"17g"},{"label":"Carbohydrates","value":"0g"}]'),
+('turkey-wings', 'Turkey Wings', 'Turkey', 15500, '7 pieces', null, false,
+  array['https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?q=80&w=1200&auto=format&fit=crop'],
+  'Meaty turkey wings, cleaned and frozen fresh. A favourite for the grill and for stew.',
+  'Delivered frozen within Kano State.',
+  '[{"label":"Calories","value":"203 kcal"},{"label":"Protein","value":"29g"},{"label":"Fat","value":"9g"},{"label":"Carbohydrates","value":"0g"}]'),
+('croaker-fish', 'Croaker Fish', 'Seafood', 9500, '1 piece', null, false,
+  array['https://images.unsplash.com/photo-1510130387422-82bed34b37e9?q=80&w=1200&auto=format&fit=crop'],
+  'Whole croaker, cleaned and ready to grill, fry or drop into pepper soup.',
+  'Fresh catch, delivered the same day within Kano State.',
+  '[{"label":"Calories","value":"105 kcal"},{"label":"Protein","value":"18g"},{"label":"Fat","value":"3g"},{"label":"Carbohydrates","value":"0g"}]'),
+('chicken-gizzard', 'Chicken Gizzard', 'Chicken', 9500, '32 pieces', null, false,
+  array['https://images.unsplash.com/photo-1604503468506-a8da13d82791?q=80&w=1200&auto=format&fit=crop'],
+  'Cleaned chicken gizzards, packed fresh. Made for peppered gizzard and gizdodo.',
+  'Processed locally, delivered chilled within Kano State.',
+  '[{"label":"Calories","value":"94 kcal"},{"label":"Protein","value":"17g"},{"label":"Fat","value":"2.1g"},{"label":"Carbohydrates","value":"0g"}]')
+on conflict (slug) do nothing;

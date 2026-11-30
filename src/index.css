@@ -1,0 +1,71 @@
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-shell text-ink font-sans antialiased;
+  }
+  ::selection {
+    @apply bg-berry text-white;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-berry ring-offset-2 ring-offset-shell;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition
+      active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-berry text-white shadow-soft hover:bg-berry-dark;
+  }
+  .btn-ghost {
+    @apply btn border border-ink/15 bg-white/60 text-ink hover:border-berry hover:text-berry;
+  }
+  .btn-whatsapp {
+    @apply btn bg-[#1F7A4D] text-white hover:bg-[#17603C];
+  }
+  .field {
+    @apply w-full rounded-2xl border-line bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-faint
+      focus:border-berry focus:ring-berry;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-ink-soft;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* The hero's fanned photo cards: one orchestrated entrance, nothing else on the page animates by itself. */
+.fan-card {
+  animation: fan-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes fan-in {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
