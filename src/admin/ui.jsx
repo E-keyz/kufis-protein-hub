@@ -47,7 +47,7 @@ export function ConfirmDialog({ open, title, body, confirmLabel, onConfirm, onCa
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
       <div className="absolute inset-0 animate-fade bg-ink/40 backdrop-blur-[2px]" onClick={onCancel} />
       <div className="relative w-full max-w-sm animate-pop rounded-[28px] bg-white p-7 shadow-2xl">
-        <button onClick={onCancel} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full text-ink-faint hover:bg-petal-soft" aria-label="Close">
+        <button onClick={onCancel} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full text-ink-faint hover:bg-mist-soft" aria-label="Close">
           <X className="h-4 w-4" />
         </button>
         <div className="grid h-12 w-12 place-items-center rounded-full bg-[#FCE4E1] text-[#A3261F]">
@@ -79,7 +79,7 @@ export function Switch({ checked, onChange, label }) {
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition ${checked ? "bg-berry" : "bg-line"}`}
+      className={`relative h-7 w-12 shrink-0 rounded-full transition ${checked ? "bg-navy" : "bg-line"}`}
     >
       <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? "left-6" : "left-1"}`} />
     </button>

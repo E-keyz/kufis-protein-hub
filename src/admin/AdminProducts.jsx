@@ -109,10 +109,10 @@ export default function AdminProducts() {
               onClick={() => setStatus(t.key)}
               aria-pressed={active}
               className={`rounded-3xl p-5 text-left transition ${
-                active ? "bg-berry text-white shadow-lift" : "bg-white text-ink ring-1 ring-line hover:ring-berry"
+                active ? "bg-navy text-white shadow-lift" : "bg-white text-ink ring-1 ring-line hover:ring-navy"
               }`}
             >
-              <span className={`text-sm font-medium ${active ? "text-petal" : "text-ink-soft"}`}>{t.label}</span>
+              <span className={`text-sm font-medium ${active ? "text-mist" : "text-ink-soft"}`}>{t.label}</span>
               <span className="mt-1 block font-display text-4xl">{loading ? "–" : counts[t.key]}</span>
             </button>
           );
@@ -171,7 +171,7 @@ export default function AdminProducts() {
           {visible.map((row) => (
             <li key={row.id} className="flex flex-col gap-4 rounded-3xl bg-white p-3 pr-4 ring-1 ring-line transition hover:shadow-soft sm:flex-row sm:items-center">
               <button onClick={() => navigate(`/admin/edit/${row.id}`)} className="flex min-w-0 flex-1 items-center gap-4 text-left">
-                <div className="h-20 w-16 shrink-0 overflow-hidden rounded-t-full rounded-b-xl bg-petal-soft">
+                <div className="h-20 w-16 shrink-0 overflow-hidden rounded-2xl bg-mist-soft">
                   {row.images[0] ? (
                     <img src={row.images[0]} alt="" className={`h-full w-full object-cover ${row.status !== "available" ? "opacity-60 grayscale-[50%]" : ""}`} />
                   ) : (
@@ -184,7 +184,7 @@ export default function AdminProducts() {
                     {row.is_featured && <Star className="h-4 w-4 shrink-0 fill-gold text-gold" aria-label="Featured" />}
                   </p>
                   <p className="text-[15px] text-ink-soft">
-                    <span className="font-bold text-berry">{formatNaira(row.price)}</span> / {row.unit}
+                    <span className="font-bold text-navy">{formatNaira(row.price)}</span> / {row.unit}
                     <span className="mx-2 text-line">|</span>
                     {row.category}
                   </p>
@@ -198,7 +198,7 @@ export default function AdminProducts() {
                   <select
                     value={row.status}
                     onChange={(e) => patch(row, { status: e.target.value }, `${row.name} is now ${STATUS_LABEL[e.target.value].toLowerCase()}`)}
-                    className={`cursor-pointer rounded-full border-0 py-2 pl-4 pr-9 text-sm font-semibold focus:ring-2 focus:ring-berry ${STATUS_STYLE[row.status]}`}
+                    className={`cursor-pointer rounded-full border-0 py-2 pl-4 pr-9 text-sm font-semibold focus:ring-2 focus:ring-navy ${STATUS_STYLE[row.status]}`}
                   >
                     {Object.entries(STATUS_LABEL).map(([k, v]) => (
                       <option key={k} value={k}>
@@ -224,11 +224,11 @@ export default function AdminProducts() {
                   target="_blank"
                   rel="noreferrer"
                   title="See it in the shop"
-                  className={`grid h-10 w-10 place-items-center rounded-full text-ink-soft ring-1 ring-line hover:text-berry ${row.status === "hidden" ? "pointer-events-none opacity-30" : ""}`}
+                  className={`grid h-10 w-10 place-items-center rounded-full text-ink-soft ring-1 ring-line hover:text-navy ${row.status === "hidden" ? "pointer-events-none opacity-30" : ""}`}
                 >
                   <ExternalLink className="h-[18px] w-[18px]" />
                 </a>
-                <Link to={`/admin/edit/${row.id}`} title="Edit" className="grid h-10 w-10 place-items-center rounded-full text-ink-soft ring-1 ring-line hover:text-berry hover:ring-berry">
+                <Link to={`/admin/edit/${row.id}`} title="Edit" className="grid h-10 w-10 place-items-center rounded-full text-ink-soft ring-1 ring-line hover:text-navy hover:ring-navy">
                   <Pencil className="h-[18px] w-[18px]" />
                 </Link>
                 <button onClick={() => setToDelete(row)} title="Delete" className="grid h-10 w-10 place-items-center rounded-full text-[#A3261F] ring-1 ring-[#F3C9C4] hover:bg-[#FCE4E1]">

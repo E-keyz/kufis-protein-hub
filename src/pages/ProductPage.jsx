@@ -41,10 +41,10 @@ export default function ProductPage() {
   if (loading) {
     return (
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-10 sm:px-8 md:grid-cols-2">
-        <div className="aspect-[4/5] animate-pulse rounded-arch bg-petal-soft" />
+        <div className="aspect-[4/5] animate-pulse rounded-arch bg-mist-soft" />
         <div className="space-y-4 pt-10">
-          <div className="h-10 w-3/4 animate-pulse rounded-full bg-petal-soft" />
-          <div className="h-6 w-1/3 animate-pulse rounded-full bg-petal-soft" />
+          <div className="h-10 w-3/4 animate-pulse rounded-full bg-mist-soft" />
+          <div className="h-6 w-1/3 animate-pulse rounded-full bg-mist-soft" />
         </div>
       </div>
     );
@@ -71,14 +71,14 @@ export default function ProductPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8">
-      <Link to="/#shop" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-ink-soft hover:text-berry">
+      <Link to="/#shop" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-ink-soft hover:text-navy">
         <ArrowLeft className="h-4 w-4" /> Back to the shop
       </Link>
 
       <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-14">
         {/* Photos */}
         <div className="md:sticky md:top-24 md:self-start">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-arch bg-petal-soft ring-1 ring-line">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-arch bg-mist-soft ring-1 ring-line">
             {product.images[photo] && (
               <img key={photo} src={product.images[photo]} alt={product.name} className={`h-full w-full animate-fade object-cover ${soldOut ? "grayscale-[50%]" : ""}`} />
             )}
@@ -95,8 +95,8 @@ export default function ProductPage() {
                   key={src}
                   onClick={() => setPhoto(i)}
                   aria-label={`Photo ${i + 1}`}
-                  className={`h-20 w-16 overflow-hidden rounded-t-full rounded-b-xl ring-2 transition ${
-                    i === photo ? "ring-berry" : "ring-transparent opacity-70 hover:opacity-100"
+                  className={`h-20 w-16 overflow-hidden rounded-2xl ring-2 transition ${
+                    i === photo ? "ring-navy" : "ring-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
                   <img src={src} alt="" className="h-full w-full object-cover" />
@@ -111,7 +111,7 @@ export default function ProductPage() {
           <p className="font-medium text-ink-faint">{product.category}</p>
           <h1 className="mt-1 font-display text-[42px] leading-[1.05] text-ink sm:text-[52px]">{product.name}</h1>
           <p className="mt-4 text-2xl">
-            <span className="font-bold text-berry">{formatNaira(product.price)}</span>
+            <span className="font-bold text-navy">{formatNaira(product.price)}</span>
             <span className="text-lg text-ink-soft"> / {product.unit}</span>
           </p>
 
@@ -131,13 +131,13 @@ export default function ProductPage() {
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-ink">Quantity</span>
                   <div className="flex items-center rounded-full bg-shell ring-1 ring-line">
-                    <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-11 w-11 place-items-center rounded-full hover:bg-petal-soft" aria-label="One less">
+                    <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-11 w-11 place-items-center rounded-full hover:bg-mist-soft" aria-label="One less">
                       <Minus className="h-4 w-4" />
                     </button>
                     <span className="w-10 text-center text-lg font-semibold" aria-live="polite">
                       {qty}
                     </span>
-                    <button onClick={() => setQty((q) => q + 1)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-petal-soft" aria-label="One more">
+                    <button onClick={() => setQty((q) => q + 1)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-mist-soft" aria-label="One more">
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
@@ -146,17 +146,17 @@ export default function ProductPage() {
                   Total {formatNaira(product.price * qty)}
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <button onClick={add} className={`btn py-3.5 text-white ${added ? "bg-[#1F7A4D]" : "bg-berry hover:bg-berry-dark"}`}>
+                  <button onClick={add} className={`btn py-3.5 text-white ${added ? "bg-[#1FA855]" : "bg-navy hover:bg-navy-dark"}`}>
                     {added ? <Check className="h-5 w-5" /> : <ShoppingBag className="h-5 w-5" />}
-                    {added ? "Added to basket" : "Add to basket"}
+                    {added ? "Added to cart" : "Add to cart"}
                   </button>
                   <a href={productEnquiryLink(product, qty)} target="_blank" rel="noreferrer" className="btn-ghost py-3.5">
-                    <WhatsAppIcon className="h-5 w-5 text-[#1F7A4D]" /> Order just this
+                    <WhatsAppIcon className="h-5 w-5 text-[#1FA855]" /> Order just this
                   </a>
                 </div>
                 {added && (
-                  <button onClick={() => setOpen(true)} className="mt-3 w-full animate-fade text-center text-[15px] font-semibold text-berry hover:underline">
-                    View basket and order
+                  <button onClick={() => setOpen(true)} className="mt-3 w-full animate-fade text-center text-[15px] font-semibold text-navy hover:underline">
+                    View cart and order
                   </button>
                 )}
               </>
@@ -187,7 +187,7 @@ export default function ProductPage() {
               <h2 className="font-display text-2xl text-ink">Nutrition per 100g</h2>
               <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {product.nutrition.map((n) => (
-                  <div key={n.label} className="rounded-2xl bg-petal-soft px-4 py-3">
+                  <div key={n.label} className="rounded-2xl bg-mist-soft px-4 py-3">
                     <dt className="text-sm text-ink-soft">{n.label}</dt>
                     <dd className="mt-0.5 text-lg font-semibold text-ink">{n.value}</dd>
                   </div>

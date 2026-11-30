@@ -1,63 +1,112 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { ShoppingBag } from "lucide-react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Search, ShoppingCart } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { Logo, WhatsAppIcon } from "./Brand";
 import { helloLink } from "../lib/whatsapp";
+import { CATEGORIES } from "../config";
+
+function SearchBox({ className = "" }) {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get("q") || "");
+  useEffect(() => setQ(params.get("q") || ""), [params]);
+
+  const submit = (e) => {
+    e.preventDefault();
+    const term = q.trim();
+    navigate(term ? `/?q=${encodeURIComponent(term)}#shop` : "/#shop");
+  };
+  return (
+    <form onSubmit={submit} role="search" className={`relative ${className}`}>
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-faint" />
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search for chicken, fish, beef, turkey…"
+        aria-label="Search products"
+        className="field rounded-full border-line bg-shell py-2.5 pl-11"
+      />
+    </form>
+  );
+}
 
 export default function Header() {
   const { count, setOpen, pulse } = useCart();
-  const { pathname } = useLocation();
-  const [scrolled, setScrolled] = useState(false);
+  const { pathname, hash } = useLocation();
+  const [params] = useSearchParams();
+  const active = pathname === "/" ? params.get("category") || (hash === "#how" ? "how" : "home") : "";
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const link = "text-[15px] font-medium text-ink-soft hover:text-berry transition-colors";
+  const nav = [
+    { key: "home", label: "Home", to: "/" },
+    { key: "all", label: "Shop all", to: "/#shop" },
+    ...CATEGORIES.map((c) => ({ key: c, label: c, to: `/?category=${encodeURIComponent(c)}#shop` })),
+    { key: "how", label: "How it works", to: "/#how" },
+  ];
 
   return (
-    <header
-      className={`sticky top-0 z-40 transition-[background,box-shadow] duration-300 ${
-        scrolled ? "bg-shell/90 backdrop-blur-md shadow-[0_1px_0_#EEDCDC]" : "bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+    <header className="sticky top-0 z-40 bg-white shadow-[0_1px_0_#DDE5F1]">
+      <div className="mx-auto flex h-[76px] max-w-7xl items-center gap-4 px-5 sm:px-8 lg:gap-8">
         <Logo />
+        <SearchBox className="hidden flex-1 md:block md:max-w-md lg:max-w-xl" />
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
-          <Link to="/#shop" className={link}>
-            Shop
-          </Link>
-          <Link to="/#how" className={link}>
-            How ordering works
-          </Link>
-          <a href={helloLink()} target="_blank" rel="noreferrer" className={`${link} inline-flex items-center gap-1.5`}>
-            <WhatsAppIcon className="h-4 w-4" /> Chat with us
-          </a>
-        </nav>
-
-        <button
-          onClick={() => setOpen(true)}
-          className="relative flex h-11 items-center gap-2 rounded-full bg-white pl-4 pr-3 text-[15px] font-semibold text-ink shadow-soft ring-1 ring-line transition hover:ring-berry"
-          aria-label={`Open basket, ${count} items`}
-        >
-          <ShoppingBag className="h-[18px] w-[18px]" />
-          <span className="hidden sm:inline">Basket</span>
-          <span
-            key={pulse}
-            className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold ${
-              count ? "bg-berry text-white animate-bump" : "bg-petal-soft text-ink-soft"
-            }`}
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <button
+            onClick={() => setOpen(true)}
+            className="relative flex flex-col items-center rounded-2xl px-3 py-1.5 text-ink hover:bg-shell"
+            aria-label={`Open cart, ${count} items`}
           >
-            {count}
-          </span>
-        </button>
+            <span className="relative">
+              <ShoppingCart className="h-6 w-6" />
+              <span
+                key={pulse}
+                className={`absolute -right-2.5 -top-2 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold text-white ${
+                  count ? "bg-red animate-bump" : "bg-navy"
+                }`}
+              >
+                {count}
+              </span>
+            </span>
+            <span className="mt-0.5 hidden text-xs font-medium text-ink-soft sm:block">Cart</span>
+          </button>
+          <a href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp px-4 py-2.5 sm:px-5" aria-label="Order on WhatsApp">
+            <WhatsAppIcon />
+            <span className="hidden sm:inline">Order on WhatsApp</span>
+          </a>
+        </div>
       </div>
-      {pathname === "/" ? null : <div className="h-px bg-line" />}
+
+      <nav className="bg-navy" aria-label="Categories">
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 sm:px-6 lg:justify-center">
+          {nav.map((n) => {
+            const isActive = active === n.key || (n.key === "all" && pathname === "/" && hash === "#shop" && !params.get("category"));
+            return (
+              <Link
+                key={n.key}
+                to={n.to}
+                className={`relative shrink-0 whitespace-nowrap px-3.5 py-3 text-[15px] font-medium transition-colors ${
+                  isActive ? "text-gold-bright" : "text-white/85 hover:text-white"
+                }`}
+              >
+                {n.label}
+                {isActive && <span className="absolute inset-x-3.5 bottom-1.5 h-0.5 rounded-full bg-gold-bright" />}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </header>
+  );
+}
+
+export function AnnouncementBar() {
+  return (
+    <div className="bg-black px-4 py-2 text-center text-[13px] text-white/90">
+      <span className="font-semibold text-gold-bright">New: the Protein Bank.</span> Plan ahead, buy in batches and build your own
+      package.{" "}
+      <Link to="/?category=Packages%20%26%20Deals#shop" className="font-semibold text-white underline underline-offset-2 hover:text-gold-bright">
+        See packages
+      </Link>
+    </div>
   );
 }

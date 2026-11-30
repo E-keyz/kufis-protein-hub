@@ -1,10 +1,19 @@
 import { Link } from "react-router-dom";
+import { ConciergeBell } from "lucide-react";
 
 export function Logo({ light = false, to = "/" }) {
   return (
-    <Link to={to} className="group flex items-baseline gap-2 leading-none" aria-label="Kufi's Protein Hub, home">
-      <span className={`font-display text-[28px] tracking-tight ${light ? "text-petal" : "text-berry"}`}>Kufi's</span>
-      <span className={`text-[13px] font-semibold ${light ? "text-petal/70" : "text-ink-soft"}`}>Protein Hub</span>
+    <Link to={to} className="group flex items-center gap-2.5 leading-none" aria-label="Kufi's Protein Hub, home">
+      <span
+        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${light ? "bg-white/10 text-gold-bright" : "bg-navy text-gold-bright"}`}
+        aria-hidden="true"
+      >
+        <ConciergeBell className="h-[22px] w-[22px]" />
+      </span>
+      <span className="flex flex-col">
+        <span className={`font-display text-[24px] font-bold tracking-tight ${light ? "text-white" : "text-navy"}`}>KUFI'S</span>
+        <span className={`mt-0.5 text-[13px] font-semibold ${light ? "text-sky" : "text-navy-light"}`}>Protein Hub</span>
+      </span>
     </Link>
   );
 }

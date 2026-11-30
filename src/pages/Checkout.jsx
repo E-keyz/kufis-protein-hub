@@ -45,7 +45,7 @@ export default function Checkout() {
   if (sent) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">
-        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#1F7A4D] text-white">
+        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#1FA855] text-white">
           <WhatsAppIcon className="h-9 w-9" />
         </div>
         <h1 className="mt-6 font-display text-4xl text-ink">Your order is ready to send</h1>
@@ -57,7 +57,7 @@ export default function Checkout() {
             <WhatsAppIcon /> Open WhatsApp again
           </a>
           <Link to="/" onClick={clear} className="btn-ghost">
-            Done, empty my basket
+            Done, empty my cart
           </Link>
         </div>
       </div>
@@ -67,7 +67,7 @@ export default function Checkout() {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">
-        <h1 className="font-display text-4xl text-ink">Your basket is empty</h1>
+        <h1 className="font-display text-4xl text-ink">Your cart is empty</h1>
         <p className="mt-3 text-ink-soft">Add a few things first, then come back here to send your order.</p>
         <Link to="/#shop" className="btn-primary mt-8">
           Browse the shop
@@ -78,7 +78,7 @@ export default function Checkout() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8">
-      <Link to="/#shop" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-ink-soft hover:text-berry">
+      <Link to="/#shop" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-ink-soft hover:text-navy">
         <ArrowLeft className="h-4 w-4" /> Keep shopping
       </Link>
       <h1 className="mt-6 font-display text-[42px] leading-tight text-ink sm:text-5xl">Where should we deliver?</h1>
@@ -130,20 +130,20 @@ export default function Checkout() {
             <ul className="mt-4 divide-y divide-line">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center gap-3 py-4">
-                  <div className="h-14 w-12 shrink-0 overflow-hidden rounded-t-full rounded-b-lg bg-petal-soft">
+                  <div className="h-14 w-12 shrink-0 overflow-hidden rounded-2xl bg-mist-soft">
                     {item.image && <img src={item.image} alt="" className="h-full w-full object-cover" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold text-ink">{item.name}</p>
                     <div className="mt-1 flex items-center gap-1">
-                      <button type="button" onClick={() => updateQty(item.id, item.qty - 1)} className="grid h-7 w-7 place-items-center rounded-full ring-1 ring-line hover:bg-petal-soft" aria-label="One less">
+                      <button type="button" onClick={() => updateQty(item.id, item.qty - 1)} className="grid h-7 w-7 place-items-center rounded-full ring-1 ring-line hover:bg-mist-soft" aria-label="One less">
                         <Minus className="h-3 w-3" />
                       </button>
                       <span className="w-7 text-center text-sm font-semibold">{item.qty}</span>
-                      <button type="button" onClick={() => updateQty(item.id, item.qty + 1)} className="grid h-7 w-7 place-items-center rounded-full ring-1 ring-line hover:bg-petal-soft" aria-label="One more">
+                      <button type="button" onClick={() => updateQty(item.id, item.qty + 1)} className="grid h-7 w-7 place-items-center rounded-full ring-1 ring-line hover:bg-mist-soft" aria-label="One more">
                         <Plus className="h-3 w-3" />
                       </button>
-                      <button type="button" onClick={() => removeItem(item.id)} className="ml-1 grid h-7 w-7 place-items-center text-ink-faint hover:text-berry" aria-label={`Remove ${item.name}`}>
+                      <button type="button" onClick={() => removeItem(item.id)} className="ml-1 grid h-7 w-7 place-items-center text-ink-faint hover:text-navy" aria-label={`Remove ${item.name}`}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>

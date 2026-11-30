@@ -45,7 +45,7 @@ export const SEED_PRODUCTS = [
   {
     slug: "premium-beef-cuts",
     name: "Premium Beef Cuts",
-    category: "Beef & More",
+    category: "Beef",
     price: 4500,
     unit: "1kg",
     badge: "Prime cut",
@@ -82,7 +82,7 @@ export const SEED_PRODUCTS = [
   {
     slug: "croaker-fish",
     name: "Croaker Fish",
-    category: "Seafood",
+    category: "Fish",
     price: 9500,
     unit: "1 piece",
     badge: "",
@@ -100,7 +100,7 @@ export const SEED_PRODUCTS = [
   {
     slug: "chicken-gizzard",
     name: "Chicken Gizzard",
-    category: "Chicken",
+    category: "Offals",
     price: 9500,
     unit: "32 pieces",
     badge: "",

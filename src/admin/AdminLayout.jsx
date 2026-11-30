@@ -103,7 +103,7 @@ export default function AdminLayout() {
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-[#FCF5F4]">
+      <div className="min-h-screen bg-shell">
         {isDemo && (
           <div className="flex items-center justify-center gap-2 bg-ice px-4 py-2 text-center text-sm font-medium text-ice-ink">
             <FlaskConical className="h-4 w-4 shrink-0" />
@@ -114,14 +114,14 @@ export default function AdminLayout() {
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
             <div className="flex items-center gap-3">
               <Logo to="/admin" />
-              <span className="rounded-full bg-petal-soft px-2.5 py-1 text-xs font-semibold text-berry">Admin</span>
+              <span className="rounded-full bg-mist-soft px-2.5 py-1 text-xs font-semibold text-navy">Admin</span>
             </div>
             <div className="flex items-center gap-2">
-              <Link to="/" target="_blank" className="hidden items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-ink-soft hover:bg-petal-soft hover:text-berry sm:inline-flex">
+              <Link to="/" target="_blank" className="hidden items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-ink-soft hover:bg-mist-soft hover:text-navy sm:inline-flex">
                 <ExternalLink className="h-4 w-4" /> View shop
               </Link>
               {signedIn && (
-                <button onClick={signOut} title={email} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-ink-soft ring-1 ring-line hover:text-berry hover:ring-berry">
+                <button onClick={signOut} title={email} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-ink-soft ring-1 ring-line hover:text-navy hover:ring-navy">
                   <LogOut className="h-4 w-4" /> Sign out
                 </button>
               )}

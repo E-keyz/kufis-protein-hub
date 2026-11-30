@@ -17,56 +17,46 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <article className="group relative flex flex-col">
-      <Link
-        to={href}
-        className="relative block aspect-[4/5] overflow-hidden rounded-arch bg-petal-soft ring-1 ring-line"
-        aria-label={product.name}
-      >
+    <article className="group relative flex flex-col rounded-3xl bg-white p-2 shadow-tile ring-1 ring-line transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-2.5">
+      <Link to={href} className="relative block aspect-square overflow-hidden rounded-2xl bg-mist-soft" aria-label={product.name}>
         {product.images[0] && (
           <img
             src={product.images[0]}
             alt=""
             loading="lazy"
-            className={`h-full w-full object-cover transition duration-700 group-hover:scale-[1.04] ${
-              soldOut ? "grayscale-[60%] opacity-70" : ""
-            }`}
+            className={`h-full w-full object-cover transition duration-700 group-hover:scale-[1.06] ${soldOut ? "opacity-60 grayscale-[60%]" : ""}`}
           />
         )}
         {soldOut ? (
-          <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-ink/85 px-4 py-1.5 text-sm font-semibold text-white">
-            Sold out for now
-          </span>
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-black/85 px-3 py-1 text-xs font-semibold text-white">Sold out</span>
         ) : product.badge ? (
-          <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold-soft px-4 py-1.5 text-sm font-semibold text-[#6E4F16]">
-            {product.badge}
-          </span>
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-gold-bright px-3 py-1 text-xs font-semibold text-navy-dark">{product.badge}</span>
         ) : null}
       </Link>
 
-      <div className="mt-4 flex items-start justify-between gap-3 px-1">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-ink-faint">{product.category}</p>
-          <h3 className="mt-0.5 font-display text-[19px] leading-tight text-ink sm:text-[22px]">
-            <Link to={href} className="hover:text-berry">
-              {product.name}
-            </Link>
-          </h3>
-          <p className="mt-1.5 text-sm sm:text-[15px]">
-            <span className="font-bold text-berry">{formatNaira(product.price)}</span>
-            <span className="text-ink-soft"> / {product.unit}</span>
+      <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-3 sm:px-2">
+        <p className="text-xs font-medium text-navy-light sm:text-sm">{product.category}</p>
+        <h3 className="mt-0.5 text-[15px] font-semibold leading-snug text-ink sm:text-[17px]">
+          <Link to={href} className="hover:text-navy-light">
+            {product.name}
+          </Link>
+        </h3>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+          <p className="leading-tight">
+            <span className="block text-[17px] font-bold text-navy sm:text-lg">{formatNaira(product.price)}</span>
+            <span className="text-xs text-ink-soft sm:text-sm">per {product.unit.replace(/^per /, "")}</span>
           </p>
+          <button
+            onClick={add}
+            disabled={soldOut}
+            aria-label={`Add ${product.name} to cart`}
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition active:scale-90 disabled:cursor-not-allowed disabled:opacity-30 sm:h-11 sm:w-11 ${
+              added ? "bg-[#1FA855] text-white" : "bg-navy text-white hover:bg-red"
+            }`}
+          >
+            {added ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+          </button>
         </div>
-        <button
-          onClick={add}
-          disabled={soldOut}
-          aria-label={`Add ${product.name} to basket`}
-          className={`mt-1 grid h-10 w-10 shrink-0 place-items-center sm:h-11 sm:w-11 rounded-full transition active:scale-90 disabled:cursor-not-allowed disabled:opacity-30 ${
-            added ? "bg-[#1F7A4D] text-white" : "bg-berry text-white hover:bg-berry-dark"
-          }`}
-        >
-          {added ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
-        </button>
       </div>
     </article>
   );

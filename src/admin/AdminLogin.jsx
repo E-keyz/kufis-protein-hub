@@ -21,7 +21,7 @@ export default function AdminLogin({ onSignIn, notAdmin, onSignOut }) {
   return (
     <div className="mx-auto max-w-md px-5 py-16">
       <div className="rounded-[32px] bg-white p-8 shadow-soft ring-1 ring-line">
-        <div className="grid h-12 w-12 place-items-center rounded-full bg-berry text-white">
+        <div className="grid h-12 w-12 place-items-center rounded-full bg-navy text-white">
           <Lock className="h-5 w-5" />
         </div>
         <h1 className="mt-5 font-display text-3xl text-ink">Welcome back</h1>
@@ -55,7 +55,7 @@ export default function AdminLogin({ onSignIn, notAdmin, onSignOut }) {
                 onChange={(e) => setPassword(e.target.value)}
                 className="field pr-12"
               />
-              <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink-faint hover:text-berry" aria-label={show ? "Hide password" : "Show password"}>
+              <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink-faint hover:text-navy" aria-label={show ? "Hide password" : "Show password"}>
                 {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>

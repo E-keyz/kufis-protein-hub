@@ -5,25 +5,24 @@ import { CATEGORIES, DELIVERY_AREA } from "../config";
 
 export default function Footer() {
   return (
-    <footer className="mt-24 bg-berry-dark text-petal">
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="mt-24 bg-navy-dark text-white/75">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="max-w-sm">
           <Logo light />
-          <p className="mt-5 leading-relaxed text-petal/75">
-            Fresh seafood, chicken, turkey and beef, cleaned and kept cold from our freezer to your kitchen. Delivering
-            across {DELIVERY_AREA}.
+          <p className="mt-5 leading-relaxed">
+            Chicken, turkey, beef, goat, fish and seafood, cleaned and kept cold from our freezer to your kitchen. Delivering across {DELIVERY_AREA}.
           </p>
-          <a href={helloLink()} target="_blank" rel="noreferrer" className="btn mt-6 bg-petal text-berry-dark hover:bg-white">
-            <WhatsAppIcon /> Message us on WhatsApp
+          <a href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp mt-6">
+            <WhatsAppIcon /> Order on WhatsApp
           </a>
         </div>
 
         <div>
-          <h3 className="font-display text-xl text-white">Shop</h3>
-          <ul className="mt-4 space-y-2.5 text-petal/75">
+          <h3 className="font-display text-xl font-bold text-white">Shop</h3>
+          <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 md:grid-cols-1">
             {CATEGORIES.map((c) => (
               <li key={c}>
-                <Link to={`/?category=${encodeURIComponent(c)}#shop`} className="hover:text-white">
+                <Link to={`/?category=${encodeURIComponent(c)}#shop`} className="hover:text-gold-bright">
                   {c}
                 </Link>
               </li>
@@ -32,8 +31,8 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-display text-xl text-white">Our promise</h3>
-          <ul className="mt-4 space-y-2.5 text-petal/75">
+          <h3 className="font-display text-xl font-bold text-white">Our promise</h3>
+          <ul className="mt-4 space-y-2.5">
             <li>Cleaned and hygienically packed</li>
             <li>Cold chain from freezer to door</li>
             <li>Same-day delivery in Kano</li>
@@ -41,8 +40,8 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-5 py-6 text-sm text-petal/60 sm:px-8">
+      <div className="bg-black">
+        <p className="mx-auto max-w-7xl px-5 py-5 text-sm text-white/60 sm:px-8">
           © {new Date().getFullYear()} Kufi's Protein Hub. Delivering within {DELIVERY_AREA} only.
         </p>
       </div>

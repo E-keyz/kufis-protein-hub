@@ -6,32 +6,31 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Kufi's palette: berry-wine for the brand, petal pink for warmth,
-        // ice blue for the cold chain, a little gold for the specials.
-        shell: "#FFF7F5", // page background
-        petal: { DEFAULT: "#F7D9DC", soft: "#FBEBEC", deep: "#EFC0C6" },
-        berry: { DEFAULT: "#8E1B43", dark: "#6A1232", light: "#B13A63" },
-        ink: { DEFAULT: "#2A0E19", soft: "#6B4B57", faint: "#9C808A" },
-        ice: { DEFAULT: "#DCEEF0", ink: "#2D5B63" },
-        gold: { DEFAULT: "#B8873B", soft: "#F3E6CC" },
-        line: "#EEDCDC",
+        // Kufi's brand: navy leads; gold for highlights, red for calls to attention,
+        // bright blue for links and accents, black for the slim bars.
+        shell: "#F5F8FD", // page background
+        navy: { DEFAULT: "#13306B", dark: "#0B1F4A", light: "#1E63D6" },
+        mist: { DEFAULT: "#DCE7F8", soft: "#EDF3FC", deep: "#B9CDEE" }, // pale blue tints
+        sky: { DEFAULT: "#8DB8FF" }, // light blue for text on dark photos
+        ink: { DEFAULT: "#0E1726", soft: "#4A5670", faint: "#8590A6" },
+        ice: { DEFAULT: "#E3EEFB", ink: "#1D4E89" },
+        gold: { DEFAULT: "#E3A81B", bright: "#F5C431", soft: "#FFF3CF" },
+        red: { DEFAULT: "#D62D2D", dark: "#B21F22" },
+        line: "#DDE5F1",
       },
       fontFamily: {
-        display: ['"Gloock"', "Georgia", "serif"],
-        sans: ['"Figtree"', "system-ui", "sans-serif"],
+        display: ['"Playfair Display"', "Georgia", "serif"],
+        sans: ['"Outfit"', "system-ui", "sans-serif"],
       },
       boxShadow: {
-        lift: "0 18px 40px -18px rgba(106, 18, 50, 0.35)",
-        soft: "0 8px 24px -12px rgba(106, 18, 50, 0.18)",
+        lift: "0 18px 40px -18px rgba(11, 31, 74, 0.4)",
+        soft: "0 8px 24px -12px rgba(11, 31, 74, 0.22)",
+        tile: "0 6px 20px -10px rgba(11, 31, 74, 0.25)",
       },
       borderRadius: {
-        arch: "999px 999px 28px 28px",
+        arch: "28px",
       },
       keyframes: {
-        fanIn: {
-          "0%": { opacity: "0", transform: "translateY(40px) rotate(0deg) scale(.92)" },
-          "100%": { opacity: "1" },
-        },
         drawerIn: { "0%": { transform: "translateX(100%)" }, "100%": { transform: "translateX(0)" } },
         fadeIn: { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
         popIn: {
@@ -39,12 +38,14 @@ export default {
           "100%": { opacity: "1", transform: "none" },
         },
         bump: { "0%,100%": { transform: "scale(1)" }, "40%": { transform: "scale(1.35)" } },
+        rise: { "0%": { opacity: "0", transform: "translateY(18px)" }, "100%": { opacity: "1", transform: "none" } },
       },
       animation: {
         drawer: "drawerIn .38s cubic-bezier(.2,.8,.2,1)",
         fade: "fadeIn .25s ease-out",
         pop: "popIn .3s cubic-bezier(.2,.8,.2,1)",
         bump: "bump .45s ease-out",
+        rise: "rise .7s cubic-bezier(.2,.8,.2,1) both",
       },
     },
   },
