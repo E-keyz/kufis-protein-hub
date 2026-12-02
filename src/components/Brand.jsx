@@ -1,19 +1,21 @@
 import { Link } from "react-router-dom";
-import { ConciergeBell } from "lucide-react";
 
-export function Logo({ light = false, to = "/" }) {
+/**
+ * The Kufi's logo (crown, K and fish down to "PROTEIN HUB").
+ * - default: on its navy tile, for white backgrounds (header, admin)
+ * - light: transparent, for navy/dark backgrounds (footer)
+ * Height is set by the caller with `className` (e.g. "h-16"); width follows.
+ */
+export function Logo({ light = false, to = "/", className = "h-14", linkClassName = "" }) {
   return (
-    <Link to={to} className="group flex items-center gap-2.5 leading-none" aria-label="Kufi's Protein Hub, home">
-      <span
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${light ? "bg-white/10 text-gold-bright" : "bg-navy text-gold-bright"}`}
-        aria-hidden="true"
-      >
-        <ConciergeBell className="h-[22px] w-[22px]" />
-      </span>
-      <span className="flex flex-col">
-        <span className={`font-display text-[24px] font-bold tracking-tight ${light ? "text-white" : "text-navy"}`}>KUFI'S</span>
-        <span className={`mt-0.5 text-[13px] font-semibold ${light ? "text-sky" : "text-navy-light"}`}>Protein Hub</span>
-      </span>
+    <Link to={to} className={`group inline-flex shrink-0 items-center ${linkClassName}`} aria-label="Kufi's Protein Hub, home">
+      <img
+        src={light ? "/brand/kufis-logo-light.png" : "/brand/kufis-logo.png"}
+        alt="Kufi's Protein Hub"
+        width="640"
+        height="556"
+        className={`w-auto transition-[height,transform] duration-300 ease-out group-hover:scale-[1.03] ${light ? "" : "rounded-xl shadow-tile"} ${className}`}
+      />
     </Link>
   );
 }

@@ -49,19 +49,26 @@ export default function Header() {
   }, []);
   const { pathname, hash } = useLocation();
   const [params] = useSearchParams();
-  const active = pathname === "/" ? params.get("category") || (hash === "#how" ? "how" : "home") : "";
+  const active = pathname === "/" ? params.get("category") || (hash === "#how" ? "how" : hash === "#about" ? "about" : "home") : "";
 
   const nav = [
     { key: "home", label: "Home", to: "/" },
     { key: "all", label: "Shop all", to: "/#shop" },
     ...CATEGORIES.map((c) => ({ key: c, label: c, to: `/?category=${encodeURIComponent(c)}#shop` })),
     { key: "how", label: "How it works", to: "/#how" },
+    { key: "about", label: "About us", to: "/#about" },
   ];
 
   return (
     <header className={`sticky top-0 z-40 bg-white/95 backdrop-blur transition-shadow duration-300 ${scrolled ? "shadow-soft" : "shadow-[0_1px_0_#DDE5F1]"}`}>
-      <div className={`mx-auto flex max-w-7xl transition-[height] duration-300 ${scrolled ? "h-[62px]" : "h-[76px]"} items-center gap-4 px-5 sm:px-8 lg:gap-8`}>
-        <Logo />
+      <div className={`mx-auto flex max-w-7xl transition-[height] duration-300 ${scrolled ? "h-[64px]" : "h-[86px]"} items-center gap-4 px-5 sm:px-8 lg:gap-8`}>
+        {/* On wide screens the logo hangs down over the navy bar as a badge, then tucks into the bar on scroll. */}
+        <div className="relative h-full shrink-0 xl:w-[164px]">
+          <Logo
+            linkClassName="h-full xl:absolute xl:left-0 xl:top-2.5 xl:z-10 xl:h-auto"
+            className={scrolled ? "h-[52px] xl:mt-[3px]" : "h-[70px] xl:h-[150px] xl:shadow-lift"}
+          />
+        </div>
         <SearchBox className="hidden flex-1 md:block md:max-w-md lg:max-w-xl" />
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
@@ -90,7 +97,7 @@ export default function Header() {
       </div>
 
       <nav className="bg-navy" aria-label="Categories">
-        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 sm:px-6 lg:justify-center">
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 sm:px-6 lg:justify-center xl:justify-start xl:pl-[200px]">
           {nav.map((n) => {
             const isActive = active === n.key || (n.key === "all" && pathname === "/" && hash === "#shop" && !params.get("category"));
             return (

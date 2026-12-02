@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { BadgePercent, CalendarDays, Coins, Package, Quote, Search, ShieldCheck, Snowflake, Star, Truck, X } from "lucide-react";
+import { Award, BadgePercent, CalendarDays, Coins, Droplets, Heart, Package, Quote, Search, ShieldCheck, Snowflake, Star, Truck, X } from "lucide-react";
 import { useProducts } from "../context/ProductsContext";
 import ProductCard from "../components/ProductCard";
 import HeroCarousel from "../components/HeroCarousel";
@@ -99,7 +99,7 @@ function Shop({ products, loading, error, category, setCategory, query, setQuery
   }, [products, category, query, sort]);
 
   return (
-    <section id="shop" className="mx-auto max-w-7xl scroll-mt-32 px-5 pt-16 sm:px-8 md:pt-20">
+    <section id="shop" className="mx-auto max-w-7xl scroll-mt-36 px-5 pt-16 sm:px-8 md:pt-20">
       <div data-reveal className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">{category === "All" ? "Today's market" : category}</h2>
@@ -197,6 +197,63 @@ function Shop({ products, loading, error, category, setCategory, query, setQuery
   );
 }
 
+/* ---------- About us (with the shop sign backdrop) ---------- */
+const VALUES = [
+  { icon: Droplets, title: "Fresh", text: "Chilled from the moment it's prepared." },
+  { icon: ShieldCheck, title: "Clean", text: "Cleaned and packed with care." },
+  { icon: Award, title: "Quality", text: "Only cuts we'd serve at home." },
+];
+
+function About() {
+  return (
+    <section id="about" className="mx-auto grid max-w-7xl scroll-mt-36 items-center gap-10 px-5 pt-20 sm:px-8 md:pt-28 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+      <div data-reveal="left" className="group relative">
+        <div className="overflow-hidden rounded-[32px] shadow-lift ring-1 ring-line">
+          <img
+            src="/brand/storefront.jpg"
+            alt="The Kufi's Protein Hub sign, lit up on the shop wall"
+            loading="lazy"
+            className="aspect-[16/10] w-full object-cover transition duration-[1200ms] ease-out group-hover:scale-105"
+          />
+        </div>
+        <div className="mt-4 inline-flex items-center gap-2.5 rounded-2xl bg-navy px-4 py-3 text-white shadow-lift transition duration-500 group-hover:-translate-y-1 sm:absolute sm:-top-5 sm:right-8 sm:mt-0 sm:px-5 sm:ring-4 sm:ring-shell">
+          <Heart className="h-5 w-5 fill-gold-bright text-gold-bright" />
+          <span className="font-display text-base italic sm:text-lg">Fresh, deserving taste every day.</span>
+        </div>
+      </div>
+      <div data-reveal="right" className="pt-6 lg:pt-0">
+        <h2 className="font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">
+          Good protein.
+          <span className="block italic text-navy-light">Better you.</span>
+        </h2>
+        <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
+          At Kufi's Protein Hub we clean, pack and chill every order ourselves, so what reaches your kitchen is fresh, hygienic and ready to cook. From a
+          weeknight pot of pepper soup to a full freezer for the month, we make good protein easy.
+        </p>
+        <ul className="mt-8 grid gap-3 sm:grid-cols-3">
+          {VALUES.map(({ icon: Icon, title, text }, i) => (
+            <li key={title} data-reveal style={stagger(i + 2, 90)} className="group rounded-2xl bg-white p-4 shadow-tile ring-1 ring-line transition hover:-translate-y-1 hover:ring-gold">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-navy text-gold-bright ring-2 ring-gold/40 transition duration-500 group-hover:rotate-12 group-hover:scale-110">
+                <Icon className="h-5 w-5" />
+              </span>
+              <p className="mt-3 font-semibold text-ink">{title}</p>
+              <p className="text-sm text-ink-soft">{text}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp">
+            <WhatsAppIcon /> Chat with us
+          </a>
+          <a href="#shop" className="btn-ghost">
+            Shop today's market
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- The Protein Bank (from the launch flyer) ---------- */
 const BANK = [
   { icon: CalendarDays, title: "Plan ahead", text: "Stock up for the week or the month in one order." },
@@ -253,7 +310,7 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section id="how" className="mx-auto max-w-7xl scroll-mt-32 px-5 pt-20 sm:px-8 md:pt-24">
+    <section id="how" className="mx-auto max-w-7xl scroll-mt-36 px-5 pt-20 sm:px-8 md:pt-24">
       <h2 data-reveal className="max-w-lg font-display text-4xl font-bold text-ink sm:text-5xl">Ordering takes about a minute.</h2>
       <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
         {STEPS.map((s, i) => (
@@ -367,6 +424,7 @@ export default function Home() {
         setQuery={setQuery}
         counts={counts}
       />
+      <About />
       <ProteinBank />
       <HowItWorks />
       <Testimonials />

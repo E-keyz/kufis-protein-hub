@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="mt-24 bg-navy-dark text-white/75">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="max-w-sm">
-          <Logo light />
+          <Logo light className="h-28" />
           <p className="mt-5 leading-relaxed">
             Chicken, turkey, beef, goat, fish and seafood, cleaned and kept cold from our freezer to your kitchen. Delivering across {DELIVERY_AREA}.
           </p>

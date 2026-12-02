@@ -113,7 +113,7 @@ export default function AdminLayout() {
         <header className="border-b border-line bg-white">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
             <div className="flex items-center gap-3">
-              <Logo to="/admin" />
+              <Logo to="/admin" className="h-12" />
               <span className="rounded-full bg-mist-soft px-2.5 py-1 text-xs font-semibold text-navy">Admin</span>
             </div>
             <div className="flex items-center gap-2">
