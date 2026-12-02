@@ -25,9 +25,10 @@ create table if not exists public.products (
 create index if not exists products_created_idx on public.products (created_at desc);
 create index if not exists products_status_idx  on public.products (status);
 
-create or replace function public.touch_updated_at() returns trigger as $$
+create or replace function public.touch_updated_at() returns trigger
+language plpgsql set search_path = '' as $$
 begin new.updated_at = now(); return new; end;
-$$ language plpgsql;
+$$;
 
 drop trigger if exists products_touch on public.products;
 create trigger products_touch before update on public.products
@@ -38,10 +39,17 @@ create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 
-create or replace function public.is_admin() returns boolean
-language sql security definer set search_path = public stable as $$
-  select exists (select 1 from public.admins where user_id = auth.uid());
+-- Kept in a "private" schema so it can't be called through the public API; the security rules still use it.
+create schema if not exists private;
+grant usage on schema private to anon, authenticated;
+
+create or replace function private.is_admin() returns boolean
+language sql security definer set search_path = '' stable as $$
+  select exists (select 1 from public.admins where user_id = (select auth.uid()));
 $$;
+revoke all on function private.is_admin() from public;
+grant execute on function private.is_admin() to anon, authenticated;
+drop function if exists public.is_admin();
 
 -- Row Level Security
 alter table public.products enable row level security;
@@ -55,25 +63,28 @@ drop policy if exists "Admins can delete products"    on public.products;
 drop policy if exists "Admins can read own row"       on public.admins;
 
 create policy "Public can view shop products" on public.products for select using (status in ('available','sold_out'));
-create policy "Admins can view all products"  on public.products for select using (public.is_admin());
-create policy "Admins can insert products"    on public.products for insert with check (public.is_admin());
-create policy "Admins can update products"    on public.products for update using (public.is_admin()) with check (public.is_admin());
-create policy "Admins can delete products"    on public.products for delete using (public.is_admin());
-create policy "Admins can read own row"       on public.admins   for select using (user_id = auth.uid());
+create policy "Admins can view all products"  on public.products for select using (private.is_admin());
+create policy "Admins can insert products"    on public.products for insert with check (private.is_admin());
+create policy "Admins can update products"    on public.products for update using (private.is_admin()) with check (private.is_admin());
+create policy "Admins can delete products"    on public.products for delete using (private.is_admin());
+create policy "Admins can read own row"       on public.admins   for select using (user_id = (select auth.uid()));
 
--- Photo storage (public bucket; only admins can upload or delete)
+-- Photo storage. The bucket is public, so photo links work for everyone without a "select" policy;
+-- leaving that policy out stops visitors from listing every file. Only admins can upload or delete.
 insert into storage.buckets (id, name, public) values ('product-images', 'product-images', true)
 on conflict (id) do nothing;
 
 drop policy if exists "Public can view product images"   on storage.objects;
+drop policy if exists "Admins can view product images"   on storage.objects;
 drop policy if exists "Admins can upload product images" on storage.objects;
 drop policy if exists "Admins can update product images" on storage.objects;
 drop policy if exists "Admins can delete product images" on storage.objects;
 
-create policy "Public can view product images"   on storage.objects for select using (bucket_id = 'product-images');
-create policy "Admins can upload product images" on storage.objects for insert with check (bucket_id = 'product-images' and public.is_admin());
-create policy "Admins can update product images" on storage.objects for update using (bucket_id = 'product-images' and public.is_admin());
-create policy "Admins can delete product images" on storage.objects for delete using (bucket_id = 'product-images' and public.is_admin());
+-- Admins need to see files to delete them (Supabase checks both).
+create policy "Admins can view product images"   on storage.objects for select using (bucket_id = 'product-images' and private.is_admin());
+create policy "Admins can upload product images" on storage.objects for insert with check (bucket_id = 'product-images' and private.is_admin());
+create policy "Admins can update product images" on storage.objects for update using (bucket_id = 'product-images' and private.is_admin());
+create policy "Admins can delete product images" on storage.objects for delete using (bucket_id = 'product-images' and private.is_admin());
 
 -- ---------------------------------------------------------------------
 -- Testimonials (added and managed from the admin panel)
@@ -104,10 +115,10 @@ drop policy if exists "Admins can update testimonials"         on public.testimo
 drop policy if exists "Admins can delete testimonials"         on public.testimonials;
 
 create policy "Public can view published testimonials" on public.testimonials for select using (is_published);
-create policy "Admins can view all testimonials"       on public.testimonials for select using (public.is_admin());
-create policy "Admins can insert testimonials"         on public.testimonials for insert with check (public.is_admin());
-create policy "Admins can update testimonials"         on public.testimonials for update using (public.is_admin()) with check (public.is_admin());
-create policy "Admins can delete testimonials"         on public.testimonials for delete using (public.is_admin());
+create policy "Admins can view all testimonials"       on public.testimonials for select using (private.is_admin());
+create policy "Admins can insert testimonials"         on public.testimonials for insert with check (private.is_admin());
+create policy "Admins can update testimonials"         on public.testimonials for update using (private.is_admin()) with check (private.is_admin());
+create policy "Admins can delete testimonials"         on public.testimonials for delete using (private.is_admin());
 
 -- ---------------------------------------------------------------------
 -- Starter products (the ones the site already had). Edit or delete them
