@@ -12,8 +12,8 @@ export function Logo({ light = false, to = "/", className = "h-14", linkClassNam
       <img
         src={light ? "/brand/kufis-logo-light.png" : "/brand/kufis-logo.png"}
         alt="Kufi's Protein Hub"
-        width="640"
-        height="556"
+        width={light ? 640 : 717}
+        height={light ? 556 : 634}
         className={`w-auto transition-[height,transform] duration-300 ease-out group-hover:scale-[1.03] ${light ? "" : "rounded-xl shadow-tile"} ${className}`}
       />
     </Link>
