@@ -1,20 +1,20 @@
 import { Link } from "react-router-dom";
 
 /**
- * The Kufi's logo (crown, K and fish down to "PROTEIN HUB").
- * - default: on its navy tile, for white backgrounds (header, admin)
- * - light: transparent, for navy/dark backgrounds (footer)
- * Height is set by the caller with `className` (e.g. "h-16"); width follows.
+ * The Kufi's logo (crown, K and fish down to "PROTEIN HUB"), with no background.
+ * - default: navy lettering, for white/light backgrounds (header, admin)
+ * - light: white lettering, for navy/dark backgrounds (footer)
+ * It stays one fixed size; set the height with `className` (e.g. "h-14").
  */
-export function Logo({ light = false, to = "/", className = "h-14", linkClassName = "" }) {
+export function Logo({ light = false, to = "/", className = "h-14" }) {
   return (
-    <Link to={to} className={`group inline-flex shrink-0 items-center ${linkClassName}`} aria-label="Kufi's Protein Hub, home">
+    <Link to={to} className="inline-flex shrink-0 items-center" aria-label="Kufi's Protein Hub, home">
       <img
-        src={light ? "/brand/kufis-logo-light.png" : "/brand/kufis-logo.png"}
+        src={light ? "/brand/kufis-logo-light.png" : "/brand/kufis-logo-dark.png"}
         alt="Kufi's Protein Hub"
-        width={light ? 640 : 717}
-        height={light ? 556 : 634}
-        className={`w-auto transition-[height,transform] duration-300 ease-out group-hover:scale-[1.03] ${light ? "" : "rounded-xl shadow-tile"} ${className}`}
+        width={light ? 640 : 610}
+        height={light ? 556 : 536}
+        className={`w-auto ${className}`}
       />
     </Link>
   );

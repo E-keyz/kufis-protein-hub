@@ -61,9 +61,8 @@ export default function Header() {
 
   return (
     <header className={`sticky top-0 z-40 bg-white/95 backdrop-blur transition-shadow duration-300 ${scrolled ? "shadow-soft" : "shadow-[0_1px_0_#DDE5F1]"}`}>
-      <div className={`mx-auto flex max-w-7xl transition-[height] duration-300 ${scrolled ? "h-[68px]" : "h-[96px] lg:h-[124px]"} items-center gap-4 px-5 sm:px-8 lg:gap-8`}>
-        {/* The logo sits fully inside the white row; it shrinks a little once you scroll. */}
-        <Logo className={scrolled ? "h-[56px]" : "h-[80px] lg:h-[108px]"} />
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-4 px-5 sm:px-8 lg:h-[80px] lg:gap-8">
+        <Logo className="h-[52px] lg:h-[60px]" />
         <SearchBox className="hidden flex-1 md:block md:max-w-md lg:max-w-xl" />
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
