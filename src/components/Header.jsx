@@ -32,7 +32,21 @@ function SearchBox({ className = "" }) {
 }
 
 export default function Header() {
-  const { count, setOpen, pulse } = useCart();
+  const { count, setOpen } = useCart();
+  // Bounces the cart when a product's photo lands in it (see flyToCart), and slims the header on scroll.
+  const [landed, setLanded] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onLand = () => setLanded((n) => n + 1);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("cart:landed", onLand);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("cart:landed", onLand);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
   const { pathname, hash } = useLocation();
   const [params] = useSearchParams();
   const active = pathname === "/" ? params.get("category") || (hash === "#how" ? "how" : "home") : "";
@@ -45,8 +59,8 @@ export default function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white shadow-[0_1px_0_#DDE5F1]">
-      <div className="mx-auto flex h-[76px] max-w-7xl items-center gap-4 px-5 sm:px-8 lg:gap-8">
+    <header className={`sticky top-0 z-40 bg-white/95 backdrop-blur transition-shadow duration-300 ${scrolled ? "shadow-soft" : "shadow-[0_1px_0_#DDE5F1]"}`}>
+      <div className={`mx-auto flex max-w-7xl transition-[height] duration-300 ${scrolled ? "h-[62px]" : "h-[76px]"} items-center gap-4 px-5 sm:px-8 lg:gap-8`}>
         <Logo />
         <SearchBox className="hidden flex-1 md:block md:max-w-md lg:max-w-xl" />
 
@@ -56,10 +70,9 @@ export default function Header() {
             className="relative flex flex-col items-center rounded-2xl px-3 py-1.5 text-ink hover:bg-shell"
             aria-label={`Open cart, ${count} items`}
           >
-            <span className="relative">
+            <span id="cart-icon" key={landed} className={`relative ${landed ? "cart-land" : ""}`}>
               <ShoppingCart className="h-6 w-6" />
               <span
-                key={pulse}
                 className={`absolute -right-2.5 -top-2 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold text-white ${
                   count ? "bg-red animate-bump" : "bg-navy"
                 }`}
@@ -84,12 +97,16 @@ export default function Header() {
               <Link
                 key={n.key}
                 to={n.to}
-                className={`relative shrink-0 whitespace-nowrap px-3.5 py-3 text-[15px] font-medium transition-colors ${
+                className={`group relative shrink-0 whitespace-nowrap px-3.5 py-3 text-[15px] font-medium transition-colors ${
                   isActive ? "text-gold-bright" : "text-white/85 hover:text-white"
                 }`}
               >
                 {n.label}
-                {isActive && <span className="absolute inset-x-3.5 bottom-1.5 h-0.5 rounded-full bg-gold-bright" />}
+                <span
+                  className={`absolute inset-x-3.5 bottom-1.5 h-0.5 origin-left rounded-full bg-gold-bright transition-transform duration-300 ${
+                    isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                  }`}
+                />
               </Link>
             );
           })}

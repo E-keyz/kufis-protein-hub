@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { WhatsAppIcon } from "./Brand";
@@ -51,12 +51,10 @@ export default function HeroCarousel() {
 
   const go = useCallback((i) => setIndex(((i % count) + count) % count), [count]);
 
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (paused || reduce) return;
-    const id = setTimeout(() => go(index + 1), INTERVAL);
-    return () => clearTimeout(id);
-  }, [index, paused, go]);
+  const [reduceMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // Autoplay is driven by the active dot's fill animation (onAnimationEnd below), so pausing on hover
+  // freezes the dot and the slide together. With reduced motion there's no autoplay.
 
   const onKey = (e) => {
     if (e.key === "ArrowRight") go(index + 1);
@@ -69,7 +67,18 @@ export default function HeroCarousel() {
       aria-roledescription="carousel"
       aria-label="Highlights"
       onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseLeave={(e) => {
+        setPaused(false);
+        e.currentTarget.style.setProperty("--px", 0);
+        e.currentTarget.style.setProperty("--py", 0);
+      }}
+      onMouseMove={(e) => {
+        // The photo shifts slightly against the mouse for a sense of depth.
+        if (reduceMotion) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      }}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       onKeyDown={onKey}
@@ -96,7 +105,8 @@ export default function HeroCarousel() {
               src={s.image}
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
-              className={`h-full w-full object-cover transition-transform duration-[7000ms] ease-out ${active ? "scale-105" : "scale-100"}`}
+              className={`h-full w-full object-cover transition-[transform,translate] duration-[7000ms,600ms] ease-out ${active ? "scale-105" : "scale-100"}`}
+              style={{ translate: "calc(var(--px, 0) * -24px) calc(var(--py, 0) * -16px)" }}
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/10" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
@@ -157,8 +167,21 @@ export default function HeroCarousel() {
             onClick={() => go(i)}
             aria-label={`Show slide ${i + 1}: ${s.title} ${s.accent}`}
             aria-current={i === index}
-            className={`h-2.5 rounded-full transition-all duration-300 ${i === index ? "w-8 bg-white" : "w-2.5 bg-white/50 hover:bg-white/80"}`}
-          />
+            className={`relative h-2.5 overflow-hidden rounded-full transition-all duration-300 ${i === index ? "w-12 bg-white/35" : "w-2.5 bg-white/50 hover:bg-white/80"}`}
+          >
+            {/* The active dot fills up as the slide plays, and freezes while you hover. */}
+            {i === index && (
+              <span
+                key={index}
+                className="absolute inset-0 origin-left rounded-full bg-white"
+                style={{
+                  animation: reduceMotion ? "none" : `dot-fill ${INTERVAL}ms linear forwards`,
+                  animationPlayState: paused ? "paused" : "running",
+                }}
+                onAnimationEnd={() => go(index + 1)}
+              />
+            )}
+          </button>
         ))}
       </div>
     </section>

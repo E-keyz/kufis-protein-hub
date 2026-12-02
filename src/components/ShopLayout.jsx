@@ -3,6 +3,8 @@ import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import Header, { AnnouncementBar } from "./Header";
 import Footer from "./Footer";
 import CartDrawer from "./CartDrawer";
+import WhatsAppFloat from "./WhatsAppFloat";
+import { useScrollReveal } from "../lib/motion";
 
 /**
  * Scrolls to #sections on links like "/#shop", and to the top on a new page.
@@ -31,6 +33,8 @@ function ScrollManager() {
 }
 
 export default function ShopLayout() {
+  const { pathname } = useLocation();
+  useScrollReveal(pathname);
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <ScrollManager />
@@ -41,6 +45,7 @@ export default function ShopLayout() {
       </main>
       <Footer />
       <CartDrawer />
+      <WhatsAppFloat />
     </div>
   );
 }

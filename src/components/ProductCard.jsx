@@ -1,30 +1,54 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Plus } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { formatNaira } from "../lib/format";
+import { flyToCart } from "../lib/motion";
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, reveal }) {
   const { addItem } = useCart();
+  const imgRef = useRef(null);
   const [added, setAdded] = useState(false);
   const soldOut = product.status === "sold_out";
   const href = `/product/${product.slug}`;
 
   const add = () => {
+    flyToCart(imgRef.current, product.images[0]);
     addItem(product, 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   };
 
+  // The photo drifts gently towards the pointer (mouse only), so the card feels alive under your hand.
+  const onMove = (e) => {
+    if (e.pointerType !== "mouse" || !imgRef.current) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - 0.5) * -14;
+    const y = ((e.clientY - r.top) / r.height - 0.5) * -14;
+    imgRef.current.style.transform = `scale(1.1) translate(${x}px, ${y}px)`;
+  };
+  const onLeave = () => {
+    if (imgRef.current) imgRef.current.style.transform = "";
+  };
+
   return (
-    <article className="group relative flex flex-col rounded-3xl bg-white p-2 shadow-tile ring-1 ring-line transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-2.5">
-      <Link to={href} className="relative block aspect-square overflow-hidden rounded-2xl bg-mist-soft" aria-label={product.name}>
+    <article
+      {...(reveal ? { "data-reveal": true, style: reveal } : {})}
+      className="group relative flex flex-col rounded-3xl bg-white p-2 shadow-tile ring-1 ring-line transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-2.5">
+      <Link
+        to={href}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+        className="relative block aspect-square overflow-hidden rounded-2xl bg-mist-soft"
+        aria-label={product.name}
+      >
         {product.images[0] && (
           <img
+            ref={imgRef}
             src={product.images[0]}
             alt=""
             loading="lazy"
-            className={`h-full w-full object-cover transition duration-700 group-hover:scale-[1.06] ${soldOut ? "opacity-60 grayscale-[60%]" : ""}`}
+            className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] ${soldOut ? "opacity-60 grayscale-[60%]" : ""}`}
           />
         )}
         {soldOut ? (
@@ -54,7 +78,7 @@ export default function ProductCard({ product }) {
               added ? "bg-[#1FA855] text-white" : "bg-navy text-white hover:bg-red"
             }`}
           >
-            {added ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+            {added ? <Check className="h-5 w-5 animate-pop" /> : <Plus className="h-5 w-5 transition-transform duration-300 group-hover:rotate-90" />}
           </button>
         </div>
       </div>

@@ -7,6 +7,7 @@ import HeroCarousel from "../components/HeroCarousel";
 import { WhatsAppIcon } from "../components/Brand";
 import { CATEGORIES, CATEGORY_LIST, DELIVERY_AREA } from "../config";
 import { fetchPublishedTestimonials } from "../lib/testimonials";
+import { stagger } from "../lib/motion";
 import { helloLink, whatsappLink } from "../lib/whatsapp";
 
 /* ---------- Trust strip ---------- */
@@ -21,9 +22,11 @@ function TrustStrip() {
   return (
     <section className="border-b border-line bg-ice/60">
       <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-5 px-5 py-6 sm:px-8 lg:grid-cols-4">
-        {PROMISES.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex items-center gap-3 lg:justify-center">
-            <Icon className="h-8 w-8 shrink-0 text-navy-light" strokeWidth={1.6} />
+        {PROMISES.map(({ icon: Icon, title, text }, i) => (
+          <li key={title} data-reveal style={stagger(i, 90)} className="group flex cursor-default items-center gap-3 lg:justify-center">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white shadow-tile transition duration-500 group-hover:-rotate-12 group-hover:scale-110 group-hover:bg-navy group-hover:text-gold-bright">
+              <Icon className="h-6 w-6 text-navy-light transition-colors duration-500 group-hover:text-gold-bright" strokeWidth={1.7} />
+            </span>
             <div>
               <p className="font-semibold leading-tight text-ink">{title}</p>
               <p className="text-sm text-ink-soft">{text}</p>
@@ -39,13 +42,15 @@ function TrustStrip() {
 function ShopByCategory({ counts, active, onPick }) {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-12 sm:px-8 md:pt-16">
-      <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Shop by category</h2>
+      <h2 data-reveal className="font-display text-2xl font-bold text-ink sm:text-3xl">Shop by category</h2>
       <div className="no-scrollbar -mx-5 mt-5 flex gap-2.5 overflow-x-auto px-5 pb-3 pt-1 sm:mx-0 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0 lg:flex-nowrap lg:justify-between">
-        {CATEGORY_LIST.map((c) => {
+        {CATEGORY_LIST.map((c, i) => {
           const isActive = active === c.name;
           return (
             <button
               key={c.name}
+              data-reveal="zoom"
+              style={stagger(i, 55)}
               onClick={() => onPick(isActive ? "All" : c.name)}
               aria-pressed={isActive}
               className={`group flex w-[88px] shrink-0 flex-col items-center rounded-2xl bg-white p-1.5 pb-2.5 text-center shadow-tile ring-1 transition duration-300 hover:-translate-y-0.5 hover:shadow-soft sm:w-[108px] lg:w-[120px] ${
@@ -95,7 +100,7 @@ function Shop({ products, loading, error, category, setCategory, query, setQuery
 
   return (
     <section id="shop" className="mx-auto max-w-7xl scroll-mt-32 px-5 pt-16 sm:px-8 md:pt-20">
-      <div className="flex flex-wrap items-end justify-between gap-6">
+      <div data-reveal className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">{category === "All" ? "Today's market" : category}</h2>
           <p className="mt-2 text-ink-soft">Everything here can be at your door today, anywhere in {DELIVERY_AREA}.</p>
@@ -181,9 +186,10 @@ function Shop({ products, loading, error, category, setCategory, query, setQuery
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {visible.map((p) => (
-            <ProductCard key={p.id} product={p} />
+        // Keyed by the filter so the cards animate in again when the category or search changes.
+        <div key={`${category}|${query}|${sort}`} className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+          {visible.map((p, i) => (
+            <ProductCard key={p.id} product={p} reveal={stagger(i % 8, 70)} />
           ))}
         </div>
       )}
@@ -202,7 +208,7 @@ function ProteinBank() {
   return (
     <section className="mt-24 bg-navy text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 md:py-20 lg:grid-cols-[1fr_1.3fr] lg:items-center">
-        <div>
+        <div data-reveal="left">
           <span className="inline-block rounded-full bg-gold-bright px-4 py-1.5 text-[13px] font-semibold text-navy-dark">Now open</span>
           <h2 className="mt-5 font-display text-4xl font-bold leading-tight sm:text-5xl">
             The Protein Bank <span className="italic text-gold-bright">is here.</span>
@@ -218,9 +224,14 @@ function ProteinBank() {
           </a>
         </div>
         <ul className="grid gap-4 sm:grid-cols-3">
-          {BANK.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="rounded-3xl bg-white/[.06] p-6 ring-1 ring-white/10">
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-navy-dark text-gold-bright ring-1 ring-gold/40">
+          {BANK.map(({ icon: Icon, title, text }, i) => (
+            <li
+              key={title}
+              data-reveal
+              style={stagger(i, 120)}
+              className="group rounded-3xl bg-white/[.06] p-6 ring-1 ring-white/10 transition duration-300 hover:-translate-y-1.5 hover:bg-white/[.1] hover:ring-gold/50"
+            >
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-navy-dark text-gold-bright ring-1 ring-gold/40 transition duration-700 group-hover:rotate-[360deg] group-hover:bg-gold-bright group-hover:text-navy-dark">
                 <Icon className="h-7 w-7" strokeWidth={1.6} />
               </span>
               <h3 className="mt-4 text-lg font-semibold">{title}</h3>
@@ -243,18 +254,20 @@ const STEPS = [
 function HowItWorks() {
   return (
     <section id="how" className="mx-auto max-w-7xl scroll-mt-32 px-5 pt-20 sm:px-8 md:pt-24">
-      <h2 className="max-w-lg font-display text-4xl font-bold text-ink sm:text-5xl">Ordering takes about a minute.</h2>
+      <h2 data-reveal className="max-w-lg font-display text-4xl font-bold text-ink sm:text-5xl">Ordering takes about a minute.</h2>
       <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
         {STEPS.map((s, i) => (
-          <li key={s.title} className="border-t-2 border-navy pt-6">
-            <span className="font-display text-6xl font-bold italic leading-none text-gold">{i + 1}</span>
+          <li key={s.title} data-reveal style={stagger(i, 160)} className="draw-line group pt-6">
+            <span className="inline-block font-display text-6xl font-bold italic leading-none text-gold transition duration-500 group-hover:-translate-y-1 group-hover:scale-110 group-hover:text-red">
+              {i + 1}
+            </span>
             <h3 className="mt-3 text-xl font-semibold text-ink">{s.title}</h3>
             <p className="mt-2 max-w-xs leading-relaxed text-ink-soft">{s.text}</p>
           </li>
         ))}
       </ol>
 
-      <div className="mt-20 flex flex-col items-start justify-between gap-6 rounded-[32px] bg-black px-8 py-10 text-white sm:flex-row sm:items-center sm:px-12">
+      <div data-reveal="zoom" className="mt-20 flex flex-col items-start justify-between gap-6 rounded-[32px] bg-black px-8 py-10 text-white sm:flex-row sm:items-center sm:px-12">
         <div>
           <h3 className="font-display text-3xl font-bold">Planning a party or stocking the freezer?</h3>
           <p className="mt-2 max-w-lg text-white/75">We take bulk and event orders with friendly pricing. Tell us what you need.</p>
@@ -282,10 +295,15 @@ function Testimonials() {
   return (
     <section className="-mb-24 mt-24 bg-mist-soft">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-20">
-        <h2 className="font-display text-4xl font-bold text-ink sm:text-5xl">What our customers say</h2>
+        <h2 data-reveal className="font-display text-4xl font-bold text-ink sm:text-5xl">What our customers say</h2>
         <ul className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
-          {items.map((t) => (
-            <li key={t.id} className="relative w-[85%] shrink-0 snap-center rounded-3xl bg-white p-7 shadow-tile ring-1 ring-line md:w-auto">
+          {items.map((t, i) => (
+            <li
+              key={t.id}
+              data-reveal
+              style={stagger(i, 110)}
+              className="relative w-[85%] shrink-0 snap-center rounded-3xl bg-white p-7 shadow-tile ring-1 ring-line transition duration-300 hover:-translate-y-1.5 hover:shadow-lift md:w-auto"
+            >
               <Quote className="absolute right-6 top-6 h-10 w-10 text-mist" aria-hidden="true" />
               <div className="flex gap-0.5 text-gold" aria-label={`${t.rating} out of 5 stars`}>
                 {Array.from({ length: 5 }).map((_, i) => (

@@ -56,6 +56,93 @@
   scrollbar-width: none;
 }
 
+/* ---------- Motion ---------- */
+/* Scroll reveal (see src/lib/motion.js). Uses the separate translate/scale properties so it never
+   fights the Tailwind hover lifts, which use transform. Content stays visible if scripts don't run. */
+.reveal-on [data-reveal] {
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal-on [data-reveal="zoom"] {
+  translate: none;
+  scale: 0.9;
+}
+.reveal-on [data-reveal="left"] {
+  translate: -36px 0;
+}
+.reveal-on [data-reveal="right"] {
+  translate: 36px 0;
+}
+.reveal-on [data-reveal][data-shown] {
+  opacity: 1;
+  translate: none;
+  scale: none;
+}
+
+/* "Ordering takes about a minute": the line above each step draws itself in. */
+.draw-line {
+  position: relative;
+}
+.draw-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2px;
+  width: 100%;
+  background: #13306b;
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--d, 0ms) + 0.15s);
+}
+.reveal-on .draw-line:not([data-shown])::before {
+  transform: scaleX(0);
+}
+
+/* Carousel: the active dot fills up while the slide is showing. */
+@keyframes dot-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Floating WhatsApp button: a soft ring that pulses outwards. */
+@keyframes ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* Cart icon bounce when a product lands in it. */
+@keyframes cart-land {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.25) rotate(-10deg);
+  }
+  60% {
+    transform: scale(0.92) rotate(6deg);
+  }
+}
+.cart-land {
+  animation: cart-land 0.55s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

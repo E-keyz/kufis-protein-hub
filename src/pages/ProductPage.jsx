@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Snowflake, Sparkles, Truck } from "lucide-react";
 import { useProducts } from "../context/ProductsContext";
@@ -7,6 +7,7 @@ import ProductCard from "../components/ProductCard";
 import { WhatsAppIcon } from "../components/Brand";
 import { formatNaira } from "../lib/format";
 import { productEnquiryLink } from "../lib/whatsapp";
+import { flyToCart, stagger } from "../lib/motion";
 
 export default function ProductPage() {
   const { slug } = useParams();
@@ -15,6 +16,8 @@ export default function ProductPage() {
   const [qty, setQty] = useState(1);
   const [photo, setPhoto] = useState(0);
   const [added, setAdded] = useState(false);
+  const [zoom, setZoom] = useState(null); // { x, y } in % while the mouse is over the photo
+  const photoRef = useRef(null);
 
   const product = products.find((p) => p.slug === slug || p.id === slug);
   const similar = useMemo(
@@ -64,6 +67,7 @@ export default function ProductPage() {
 
   const soldOut = product.status === "sold_out";
   const add = () => {
+    flyToCart(photoRef.current, product.images[photo]);
     addItem(product, qty);
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
@@ -78,9 +82,26 @@ export default function ProductPage() {
       <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-14">
         {/* Photos */}
         <div className="md:sticky md:top-24 md:self-start">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-arch bg-mist-soft ring-1 ring-line">
+          {/* Hover to zoom: the photo enlarges around wherever the mouse is. */}
+          <div
+            ref={photoRef}
+            data-reveal="zoom"
+            onPointerMove={(e) => {
+              if (e.pointerType !== "mouse") return;
+              const r = e.currentTarget.getBoundingClientRect();
+              setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+            }}
+            onPointerLeave={() => setZoom(null)}
+            className={`relative aspect-[4/5] overflow-hidden rounded-arch bg-mist-soft ring-1 ring-line ${zoom ? "cursor-zoom-in" : ""}`}
+          >
             {product.images[photo] && (
-              <img key={photo} src={product.images[photo]} alt={product.name} className={`h-full w-full animate-fade object-cover ${soldOut ? "grayscale-[50%]" : ""}`} />
+              <img
+                key={photo}
+                src={product.images[photo]}
+                alt={product.name}
+                className={`h-full w-full animate-fade object-cover transition-transform duration-300 ease-out ${soldOut ? "grayscale-[50%]" : ""}`}
+                style={zoom ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+              />
             )}
             {product.badge && !soldOut && (
               <span className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold-soft px-4 py-1.5 text-sm font-semibold text-[#6E4F16]">
@@ -107,7 +128,7 @@ export default function ProductPage() {
         </div>
 
         {/* Details */}
-        <div className="md:pt-6">
+        <div data-reveal="right" className="md:pt-6">
           <p className="font-medium text-ink-faint">{product.category}</p>
           <h1 className="mt-1 font-display text-[42px] leading-[1.05] text-ink sm:text-[52px]">{product.name}</h1>
           <p className="mt-4 text-2xl">
@@ -202,8 +223,8 @@ export default function ProductPage() {
         <section className="mt-24">
           <h2 className="font-display text-3xl text-ink sm:text-4xl">You might also like</h2>
           <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3">
-            {similar.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {similar.map((p, i) => (
+              <ProductCard key={p.id} product={p} reveal={stagger(i, 90)} />
             ))}
           </div>
         </section>
