@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Snowflake, Sparkles, Truck } from "lucide-react";
+import { ArrowLeft, Check, CircleCheck, Clock, Minus, Plus, ShoppingBag, Snowflake, Sparkles, Truck } from "lucide-react";
 import { useProducts } from "../context/ProductsContext";
 import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
@@ -8,6 +8,7 @@ import { WhatsAppIcon } from "../components/Brand";
 import { formatNaira } from "../lib/format";
 import { productEnquiryLink } from "../lib/whatsapp";
 import { flyToCart, stagger } from "../lib/motion";
+import { isPerKg, isSourcedToOrder, leadLong, perKgGuide, perLabel, sizeLabel } from "../lib/pricing";
 
 export default function ProductPage() {
   const { slug } = useParams();
@@ -133,7 +134,21 @@ export default function ProductPage() {
           <h1 className="mt-1 font-display text-[42px] leading-[1.05] text-ink sm:text-[52px]">{product.name}</h1>
           <p className="mt-4 text-2xl">
             <span className="font-bold text-navy">{formatNaira(product.price)}</span>
-            <span className="text-lg text-ink-soft"> / {product.unit}</span>
+            <span className="text-lg text-ink-soft"> {perLabel(product)}</span>
+          </p>
+          {(sizeLabel(product) || perKgGuide(product)) && (
+            <p className="mt-1 flex flex-wrap gap-x-3 text-[15px] text-ink-soft">
+              {sizeLabel(product) && <span>Size: {sizeLabel(product)}</span>}
+              {perKgGuide(product) && <span className="text-ink-faint">{perKgGuide(product)}</span>}
+            </p>
+          )}
+          <p
+            className={`mt-4 inline-flex items-start gap-2 rounded-2xl px-4 py-2.5 text-[15px] font-medium ${
+              isSourcedToOrder(product) ? "bg-ice text-ice-ink" : "bg-[#E3F3EA] text-[#1F6B44]"
+            }`}
+          >
+            {isSourcedToOrder(product) ? <Clock className="mt-0.5 h-4 w-4 shrink-0" /> : <CircleCheck className="mt-0.5 h-4 w-4 shrink-0" />}
+            {leadLong(product)}
           </p>
 
           {product.description && <p className="mt-6 max-w-prose text-lg leading-relaxed text-ink-soft">{product.description}</p>}
@@ -143,20 +158,20 @@ export default function ProductPage() {
               <div>
                 <p className="font-semibold text-ink">Sold out for now</p>
                 <p className="mt-1 text-ink-soft">Message us and we'll tell you when it's back in the freezer.</p>
-                <a href={productEnquiryLink(product)} target="_blank" rel="noreferrer" className="btn-whatsapp mt-4 w-full">
+                <a data-wa="product-soldout" data-wa-product={product.slug} href={productEnquiryLink(product)} target="_blank" rel="noreferrer" className="btn-whatsapp mt-4 w-full">
                   <WhatsAppIcon /> Ask when it's back
                 </a>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-ink">Quantity</span>
+                  <span className="font-semibold text-ink">{isPerKg(product) ? "How many kg?" : "Quantity"}</span>
                   <div className="flex items-center rounded-full bg-shell ring-1 ring-line">
                     <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid h-11 w-11 place-items-center rounded-full hover:bg-mist-soft" aria-label="One less">
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="w-10 text-center text-lg font-semibold" aria-live="polite">
-                      {qty}
+                    <span className="min-w-10 px-1 text-center text-lg font-semibold" aria-live="polite">
+                      {isPerKg(product) ? `${qty} kg` : qty}
                     </span>
                     <button onClick={() => setQty((q) => q + 1)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-mist-soft" aria-label="One more">
                       <Plus className="h-4 w-4" />
@@ -171,7 +186,7 @@ export default function ProductPage() {
                     {added ? <Check className="h-5 w-5" /> : <ShoppingBag className="h-5 w-5" />}
                     {added ? "Added to cart" : "Add to cart"}
                   </button>
-                  <a href={productEnquiryLink(product, qty)} target="_blank" rel="noreferrer" className="btn-ghost py-3.5">
+                  <a data-wa="product" data-wa-product={product.slug} href={productEnquiryLink(product, qty)} target="_blank" rel="noreferrer" className="btn-ghost py-3.5">
                     <WhatsAppIcon className="h-5 w-5 text-[#1FA855]" /> Order just this
                   </a>
                 </div>
@@ -192,7 +207,7 @@ export default function ProductPage() {
               <Sparkles className="mx-auto mb-1.5 h-5 w-5" /> Cleaned and packed
             </li>
             <li className="rounded-2xl bg-ice/70 px-3 py-4">
-              <Truck className="mx-auto mb-1.5 h-5 w-5" /> Same day in Kano
+              <Truck className="mx-auto mb-1.5 h-5 w-5" /> {isSourcedToOrder(product) ? "Delivered in Kano" : "Same day in Kano"}
             </li>
           </ul>
 

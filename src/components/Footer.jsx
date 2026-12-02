@@ -12,7 +12,7 @@ export default function Footer() {
           <p className="mt-5 leading-relaxed">
             Chicken, turkey, beef, goat, fish and seafood, cleaned and kept cold from our freezer to your kitchen. Delivering across {DELIVERY_AREA}.
           </p>
-          <a href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp mt-6">
+          <a data-wa="footer" href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp mt-6">
             <WhatsAppIcon /> Order on WhatsApp
           </a>
         </div>

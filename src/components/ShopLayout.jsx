@@ -5,6 +5,7 @@ import Footer from "./Footer";
 import CartDrawer from "./CartDrawer";
 import WhatsAppFloat from "./WhatsAppFloat";
 import { useScrollReveal } from "../lib/motion";
+import { installWhatsAppTracking } from "../lib/track";
 
 /**
  * Scrolls to #sections on links like "/#shop", and to the top on a new page.
@@ -35,6 +36,7 @@ function ScrollManager() {
 export default function ShopLayout() {
   const { pathname } = useLocation();
   useScrollReveal(pathname);
+  useEffect(() => installWhatsAppTracking(), []);
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <ScrollManager />

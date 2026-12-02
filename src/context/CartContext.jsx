@@ -6,7 +6,9 @@ const KEY = "kufis-cart";
 const load = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
-    return Array.isArray(saved) ? saved : [];
+    if (!Array.isArray(saved)) return [];
+    // Carts saved before per-kg pricing existed: work it out from the unit.
+    return saved.map((i) => (i.sold_by ? i : { ...i, sold_by: /^\s*(per\s+)?1?\s*kg\s*$/i.test(i.unit || "") ? "kg" : "unit" }));
   } catch {
     return [];
   }
@@ -37,6 +39,10 @@ export function CartProvider({ children }) {
           name: product.name,
           price: product.price,
           unit: product.unit,
+          sold_by: product.sold_by,
+          weight_min: product.weight_min,
+          weight_max: product.weight_max,
+          lead_time: product.lead_time,
           image: product.images?.[0] || "",
           qty,
         },
@@ -50,7 +56,8 @@ export function CartProvider({ children }) {
     setItems((prev) => (qty < 1 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty } : i))));
   const clear = () => setItems([]);
 
-  const count = useMemo(() => items.reduce((sum, i) => sum + i.qty, 0), [items]);
+  // Per-kg lines count as one item each (2 kg of beef is one thing in the cart, not two).
+  const count = useMemo(() => items.reduce((sum, i) => sum + (i.sold_by === "kg" ? 1 : i.qty), 0), [items]);
   const subtotal = useMemo(() => items.reduce((sum, i) => sum + i.qty * i.price, 0), [items]);
 
   const value = { items, addItem, removeItem, updateQty, clear, count, subtotal, open, setOpen, pulse };

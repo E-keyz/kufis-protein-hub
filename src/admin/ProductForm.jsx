@@ -4,9 +4,10 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ImagePlus, Loader2, Plus, Star, Tra
 import { deleteImages, fetchProduct, saveProduct, slugTaken, uploadImage } from "../lib/products";
 import { formatNaira, slugify } from "../lib/format";
 import { CATEGORIES, STATUS_LABEL } from "../config";
+import { LEAD_TIMES, leadLong, perKgGuide, perLabel, sizeLabel, unitWord } from "../lib/pricing";
 import { Switch, useToast } from "./ui";
 
-const UNITS = ["1kg", "500g", "per bird", "1 piece", "6 pieces", "per pack", "per carton"];
+const UNITS = ["bird", "piece", "pack of 6", "pack of 7", "pack of 10", "tray", "carton"];
 const BADGES = ["Fresh catch", "Prime cut", "Best seller", "New", "Party size"];
 const NUTRITION = ["Calories", "Protein", "Fat", "Carbohydrates"].map((label) => ({ label, value: "" }));
 
@@ -25,7 +26,11 @@ const EMPTY = {
   name: "",
   category: CATEGORIES[0],
   price: "",
-  unit: "1kg",
+  sold_by: "kg",
+  unit: "bird",
+  weight_min: "",
+  weight_max: "",
+  lead_time: "today",
   badge: "",
   description: "",
   origin: "",
@@ -76,7 +81,11 @@ export default function ProductForm() {
           name: p.name,
           category: p.category,
           price: String(p.price),
-          unit: p.unit,
+          sold_by: p.sold_by,
+          unit: p.sold_by === "kg" ? "bird" : p.unit,
+          weight_min: p.weight_min != null ? String(p.weight_min) : "",
+          weight_max: p.weight_max != null ? String(p.weight_max) : "",
+          lead_time: p.lead_time,
           badge: p.badge,
           description: p.description,
           origin: p.origin,
@@ -137,6 +146,9 @@ export default function ProductForm() {
     setError("");
     if (uploading > 0) return setError("Wait for the photos to finish uploading.");
     if (!form.images.length) return setError("Add at least one photo so shoppers can see it.");
+    const wMin = form.sold_by === "unit" && form.weight_min !== "" ? Number(form.weight_min) : null;
+    const wMax = form.sold_by === "unit" && form.weight_max !== "" ? Number(form.weight_max) : null;
+    if (wMin && wMax && wMax < wMin) return setError("The weight range is back to front: the second number should be the bigger one.");
 
     setSaving(true);
     try {
@@ -151,7 +163,11 @@ export default function ProductForm() {
         name: form.name.trim(),
         category: form.category,
         price: Number(form.price),
-        unit: form.unit.trim(),
+        sold_by: form.sold_by,
+        unit: form.sold_by === "kg" ? "kg" : form.unit.trim().replace(/^per\s+/i, ""),
+        weight_min: wMin,
+        weight_max: wMax,
+        lead_time: form.lead_time,
         badge: form.badge.trim() || null,
         description: form.description.trim() || null,
         origin: form.origin.trim() || null,
@@ -180,6 +196,14 @@ export default function ProductForm() {
   }
 
   const cover = form.images[0];
+  // The form as the shop will read it, for the live labels and the preview card.
+  const preview = {
+    ...form,
+    price: Number(form.price) || 0,
+    unit: form.sold_by === "kg" ? "kg" : form.unit,
+    weight_min: form.weight_min === "" ? null : Number(form.weight_min),
+    weight_max: form.weight_max === "" ? null : Number(form.weight_max),
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
@@ -257,15 +281,80 @@ export default function ProductForm() {
               <label htmlFor="name" className="label">Product name</label>
               <input id="name" required value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Fresh Jumbo Prawns" className="field" />
             </div>
-            <div>
-              <label htmlFor="price" className="label">Price (₦)</label>
-              <input id="price" required type="number" min="0" step="50" inputMode="numeric" value={form.price} onChange={(e) => set("price", e.target.value)} placeholder="12000" className="field" />
-              {form.price && <p className="mt-1 text-sm font-semibold text-navy">{formatNaira(form.price)}</p>}
+            <div className="sm:col-span-2">
+              <span className="label">How is it priced?</span>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="How is it priced?">
+                {[
+                  { v: "kg", t: "Per kg", d: "e.g. beef, prawns, wings by weight" },
+                  { v: "unit", t: "Per item or pack", d: "e.g. a whole bird, a pack of 7 wings" },
+                ].map((o) => (
+                  <button
+                    key={o.v}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.sold_by === o.v}
+                    onClick={() => set("sold_by", o.v)}
+                    className={`rounded-2xl px-4 py-3 text-left transition ${form.sold_by === o.v ? "bg-mist-soft ring-2 ring-navy" : "ring-1 ring-line hover:ring-navy"}`}
+                  >
+                    <span className="block font-semibold text-ink">{o.t}</span>
+                    <span className="text-sm text-ink-soft">{o.d}</span>
+                  </button>
+                ))}
+              </div>
             </div>
             <div>
-              <label htmlFor="unit" className="label">Sold per</label>
-              <input id="unit" required list="units" value={form.unit} onChange={(e) => set("unit", e.target.value)} className="field" />
-              <datalist id="units">{UNITS.map((u) => <option key={u} value={u} />)}</datalist>
+              <label htmlFor="price" className="label">Price (₦) {perLabel(preview)}</label>
+              <input id="price" required type="number" min="0" step="50" inputMode="numeric" value={form.price} onChange={(e) => set("price", e.target.value)} placeholder="12000" className="field" />
+              {form.price && <p className="mt-1 text-sm font-semibold text-navy">{formatNaira(form.price)} {perLabel(preview)}</p>}
+            </div>
+            {form.sold_by === "unit" && (
+              <div>
+                <label htmlFor="unit" className="label">Sold as</label>
+                <input id="unit" required list="units" value={form.unit} onChange={(e) => set("unit", e.target.value)} placeholder="bird" className="field" />
+                <datalist id="units">{UNITS.map((u) => <option key={u} value={u} />)}</datalist>
+                <p className="mt-1 text-xs text-ink-faint">Shoppers see &quot;{perLabel(preview)}&quot;.</p>
+              </div>
+            )}
+            {form.sold_by === "unit" && (
+              <div className="sm:col-span-2">
+                <span className="label">Approximate weight per {unitWord(preview)} (kg)</span>
+                <div className="flex items-center gap-2">
+                  <input aria-label="Lightest, in kg" type="number" min="0" step="0.05" inputMode="decimal" value={form.weight_min} onChange={(e) => set("weight_min", e.target.value)} placeholder="1.6" className="field w-28" />
+                  <span className="text-ink-soft">to</span>
+                  <input aria-label="Heaviest, in kg" type="number" min="0" step="0.05" inputMode="decimal" value={form.weight_max} onChange={(e) => set("weight_max", e.target.value)} placeholder="1.8" className="field w-28" />
+                  <span className="text-ink-soft">kg</span>
+                </div>
+                <p className="mt-1.5 text-sm text-ink-soft">
+                  {sizeLabel(preview) ? (
+                    <>
+                      Shoppers see: <span className="font-semibold text-ink">{sizeLabel(preview)}</span>
+                      {perKgGuide(preview) && <span className="ml-2 text-ink-faint">{perKgGuide(preview)}</span>}
+                    </>
+                  ) : (
+                    "Optional, but it helps shoppers picture the size. Fill in one box if they are all about the same."
+                  )}
+                </p>
+              </div>
+            )}
+            <div className="sm:col-span-2">
+              <span className="label">When can customers get it?</span>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="When can customers get it?">
+                {Object.entries(LEAD_TIMES).map(([k, v]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.lead_time === k}
+                    onClick={() => set("lead_time", k)}
+                    className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                      form.lead_time === k ? "bg-ink text-white" : "bg-shell text-ink-soft ring-1 ring-line hover:ring-navy"
+                    }`}
+                  >
+                    {v.short}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-sm text-ink-soft">{leadLong(preview)} Pick a &quot;Ready in&quot; time for items you source after an order comes in.</p>
             </div>
             <div className="sm:col-span-2">
               <span className="label">Category</span>
@@ -372,7 +461,7 @@ export default function ProductForm() {
               <p className="font-display text-xl leading-tight text-ink">{form.name || "Product name"}</p>
               <p className="mt-1 text-sm">
                 <span className="font-bold text-navy">{formatNaira(form.price)}</span>
-                <span className="text-ink-soft"> / {form.unit}</span>
+                <span className="text-ink-soft"> {perLabel(preview)}</span>
               </p>
             </div>
           </section>

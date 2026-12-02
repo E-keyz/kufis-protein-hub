@@ -9,6 +9,9 @@ Built with React + Vite + Tailwind; products and photos live in Supabase. Hosted
 - **Product pages** (`/product/<name>`): photo gallery, quantity, nutrition, "Order just this" on WhatsApp. Every product has its own shareable link.
 - **Basket and checkout** (`/checkout`): the basket is remembered on the shopper's phone. Checkout collects name, phone and address, then opens WhatsApp with the whole order written out. No online payment; you confirm the total on WhatsApp.
 - **Admin** (`/admin`, not linked from the shop): sign in, add, edit and delete products, upload photos (shrunk automatically, drag and drop, pick the cover), set Available / Sold out / Hidden, feature products on the front page. Unsaved new products are kept as a draft if the page is closed.
+- **Pricing and sizes:** each product is priced **per kg** or **per item/pack** ("per bird", "per pack of 7"). Items can carry an approximate weight ("approx. 1.6–1.8 kg each"), and the shop then shows a per-kg guide ("≈ ₦3,240/kg").
+- **Ready in:** products sourced after an order comes in can be marked "Ready in 24 / 48 / 72 hrs" or "~1 week". Shoppers see it on the product, in the cart, at checkout and in the WhatsApp order.
+- **WhatsApp clicks:** every WhatsApp button tap is counted. The admin dashboard shows today, 7 days, 30 days and all time, a daily chart, and which buttons people use.
 - **Testimonials** (Admin -> Testimonials): add, edit, hide or delete customer quotes with a star rating. The newest 6 that are switched on show on the home page; the section stays hidden until the first one is added.
 
 ## Before going live
@@ -20,7 +23,7 @@ Built with React + Vite + Tailwind; products and photos live in Supabase. Hosted
 npm install
 npm run dev
 ```
-Without Supabase keys the site runs in **practice mode**: the shop shows the starter products and `/admin` accepts any email and password. Changes are saved in that browser only. Practice mode never runs on the live site.
+To try the admin without touching real data, run `npm run dev -- --mode practice` (it ignores the keys in `.env`). Without Supabase keys the site runs in **practice mode**: the shop shows the starter products and `/admin` accepts any email and password. Changes are saved in that browser only. Practice mode never runs on the live site.
 
 ## 1. Supabase
 1. Create a project at supabase.com.

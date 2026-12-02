@@ -19,7 +19,7 @@ export default function AdminLogin({ onSignIn, notAdmin, onSignOut }) {
   };
 
   return (
-    <div className="mx-auto max-w-md px-5 py-16">
+    <div className="mx-auto max-w-md px-5 py-16 sm:py-24">
       <div className="rounded-[32px] bg-white p-8 shadow-soft ring-1 ring-line">
         <div className="grid h-12 w-12 place-items-center rounded-full bg-navy text-white">
           <Lock className="h-5 w-5" />

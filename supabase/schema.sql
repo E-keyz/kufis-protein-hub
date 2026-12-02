@@ -121,39 +121,81 @@ create policy "Admins can update testimonials"         on public.testimonials fo
 create policy "Admins can delete testimonials"         on public.testimonials for delete using (private.is_admin());
 
 -- ---------------------------------------------------------------------
+-- Pricing, approximate weight and "ready in" time for products
+-- sold_by: 'kg' (price is per kg) or 'unit' (price per item/pack, e.g. "bird", "pack of 7")
+-- weight_min / weight_max: approximate kg per item, shown to shoppers (with a per-kg guide)
+-- lead_time: how soon after ordering it can be supplied ('today','24h','48h','72h','1w')
+-- ---------------------------------------------------------------------
+alter table public.products
+  add column if not exists sold_by    text not null default 'unit',
+  add column if not exists weight_min numeric(6,2),
+  add column if not exists weight_max numeric(6,2),
+  add column if not exists lead_time  text not null default 'today';
+alter table public.products drop constraint if exists products_sold_by_check;
+alter table public.products add constraint products_sold_by_check check (sold_by in ('kg','unit'));
+alter table public.products drop constraint if exists products_lead_time_check;
+alter table public.products add constraint products_lead_time_check check (lead_time in ('today','24h','48h','72h','1w'));
+alter table public.products drop constraint if exists products_weight_check;
+alter table public.products add constraint products_weight_check check (
+  (weight_min is null or weight_min > 0) and (weight_max is null or weight_max > 0)
+  and (weight_min is null or weight_max is null or weight_max >= weight_min));
+
+-- ---------------------------------------------------------------------
+-- WhatsApp button clicks (counted on the admin dashboard)
+-- Visitors can only add a click; only admins can read or clear them.
+-- ---------------------------------------------------------------------
+create table if not exists public.whatsapp_clicks (
+  id           bigint generated always as identity primary key,
+  created_at   timestamptz not null default now(),
+  source       text not null default 'other' check (char_length(source) <= 40),
+  path         text check (char_length(path) <= 200),
+  product_slug text check (char_length(product_slug) <= 120)
+);
+create index if not exists whatsapp_clicks_created_idx on public.whatsapp_clicks (created_at desc);
+alter table public.whatsapp_clicks enable row level security;
+drop policy if exists "Anyone can record a WhatsApp click" on public.whatsapp_clicks;
+drop policy if exists "Admins can view WhatsApp clicks"    on public.whatsapp_clicks;
+drop policy if exists "Admins can delete WhatsApp clicks"  on public.whatsapp_clicks;
+create policy "Anyone can record a WhatsApp click" on public.whatsapp_clicks for insert to anon, authenticated
+  with check (created_at > now() - interval '1 minute' and created_at < now() + interval '1 minute');
+create policy "Admins can view WhatsApp clicks"    on public.whatsapp_clicks for select using (private.is_admin());
+create policy "Admins can delete WhatsApp clicks"  on public.whatsapp_clicks for delete using (private.is_admin());
+
+-- ---------------------------------------------------------------------
 -- Starter products (the ones the site already had). Edit or delete them
 -- from the admin panel. Running this file again re-adds any you deleted,
 -- so delete this block first if you run it a second time.
 -- ---------------------------------------------------------------------
 insert into public.products (slug, name, category, price, unit, badge, is_featured, images, description, origin, nutrition) values
-('fresh-jumbo-prawns', 'Fresh Jumbo Prawns', 'Seafood', 12000, '1kg', 'Fresh catch', true,
+('fresh-jumbo-prawns', 'Fresh Jumbo Prawns', 'Seafood', 12000, 'kg', 'Fresh catch', true,
   array['https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?q=80&w=1200&auto=format&fit=crop'],
   'Freshly harvested jumbo prawns, picked for a firm bite and sweet, clean flavour. Lovely grilled with garlic butter, steamed, or stirred into a pot of seafood okra.',
   'From Atlantic coastal waters, brought to Kano on an unbroken cold chain.',
   '[{"label":"Calories","value":"99 kcal"},{"label":"Protein","value":"24g"},{"label":"Fat","value":"0.3g"},{"label":"Carbohydrates","value":"0.2g"}]'),
-('premium-whole-chicken', 'Premium Whole Chicken', 'Chicken', 5500, 'per bird', null, true,
+('premium-whole-chicken', 'Premium Whole Chicken', 'Chicken', 5500, 'bird', null, true,
   array['https://images.unsplash.com/photo-1587593810167-a84920ea0781?q=80&w=1200&auto=format&fit=crop'],
   'A whole chicken, cleaned, chilled and ready for your pot. Roast it for Sunday lunch, grill it, or cut it up for pepper soup.',
   'Raised and processed locally, kept chilled until it reaches your door.',
   '[{"label":"Calories","value":"239 kcal"},{"label":"Protein","value":"27g"},{"label":"Fat","value":"14g"},{"label":"Carbohydrates","value":"0g"}]'),
-('premium-beef-cuts', 'Premium Beef Cuts', 'Beef', 4500, '1kg', 'Prime cut', true,
+('premium-beef-cuts', 'Premium Beef Cuts', 'Beef', 4500, 'kg', 'Prime cut', true,
   array['https://images.unsplash.com/photo-1603048297172-c92544798d5a?q=80&w=1200&auto=format&fit=crop'],
   'Hand-picked beef, trimmed and portioned for stews, suya-style grilling or a slow roast. Rich flavour, consistent quality.',
   'From butchers we trust, kept cold from the block to your kitchen.',
   '[{"label":"Calories","value":"250 kcal"},{"label":"Protein","value":"26g"},{"label":"Fat","value":"17g"},{"label":"Carbohydrates","value":"0g"}]'),
-('turkey-wings', 'Turkey Wings', 'Turkey', 15500, '7 pieces', null, false,
+('turkey-wings', 'Turkey Wings', 'Turkey', 15500, 'pack of 7', null, false,
   array['https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?q=80&w=1200&auto=format&fit=crop'],
   'Meaty turkey wings, cleaned and frozen fresh. A favourite for the grill and for stew.',
   'Delivered frozen within Kano State.',
   '[{"label":"Calories","value":"203 kcal"},{"label":"Protein","value":"29g"},{"label":"Fat","value":"9g"},{"label":"Carbohydrates","value":"0g"}]'),
-('croaker-fish', 'Croaker Fish', 'Fish', 9500, '1 piece', null, false,
+('croaker-fish', 'Croaker Fish', 'Fish', 9500, 'piece', null, false,
   array['https://images.unsplash.com/photo-1510130387422-82bed34b37e9?q=80&w=1200&auto=format&fit=crop'],
   'Whole croaker, cleaned and ready to grill, fry or drop into pepper soup.',
   'Fresh catch, delivered the same day within Kano State.',
   '[{"label":"Calories","value":"105 kcal"},{"label":"Protein","value":"18g"},{"label":"Fat","value":"3g"},{"label":"Carbohydrates","value":"0g"}]'),
-('chicken-gizzard', 'Chicken Gizzard', 'Offals', 9500, '32 pieces', null, false,
+('chicken-gizzard', 'Chicken Gizzard', 'Offals', 9500, 'pack of 32', null, false,
   array['https://images.unsplash.com/photo-1604503468506-a8da13d82791?q=80&w=1200&auto=format&fit=crop'],
   'Cleaned chicken gizzards, packed fresh. Made for peppered gizzard and gizdodo.',
   'Processed locally, delivered chilled within Kano State.',
   '[{"label":"Calories","value":"94 kcal"},{"label":"Protein","value":"17g"},{"label":"Fat","value":"2.1g"},{"label":"Carbohydrates","value":"0g"}]')
 on conflict (slug) do nothing;
+update public.products set sold_by = 'kg' where unit = 'kg';

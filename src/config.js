@@ -6,7 +6,7 @@ export const BUSINESS_NAME = "Kufi's Protein Hub";
  * WhatsApp number that receives orders (Nigerian format is fine, e.g. 08031234567).
  * Leave empty until you have it: WhatsApp will then ask the customer who to send the order to.
  */
-export const BUSINESS_WHATSAPP = "+234 816 766 5794";
+export const BUSINESS_WHATSAPP = "08156527678";
 
 export const DELIVERY_AREA = "Kano State";
 

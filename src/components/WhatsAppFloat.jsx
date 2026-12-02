@@ -21,6 +21,7 @@ export default function WhatsAppFloat() {
   return (
     <a
       href={helloLink()}
+      data-wa="float"
       target="_blank"
       rel="noreferrer"
       aria-label="Chat with us on WhatsApp"

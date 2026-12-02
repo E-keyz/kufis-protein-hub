@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ExternalLink, ImageOff, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
+import { Clock, ExternalLink, ImageOff, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import { deleteProduct, fetchAllProducts, updateProduct } from "../lib/products";
 import { formatNaira, timeAgo } from "../lib/format";
+import { isSourcedToOrder, leadShort, perLabel, sizeLabel } from "../lib/pricing";
 import { CATEGORIES, STATUS_LABEL } from "../config";
 import { ConfirmDialog, STATUS_STYLE, useToast } from "./ui";
+import WhatsAppClicks from "./WhatsAppClicks";
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -99,6 +101,8 @@ export default function AdminProducts() {
         </Link>
       </div>
 
+      <WhatsAppClicks />
+
       {/* Status tiles double as filters */}
       <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
         {TILES.map((t) => {
@@ -184,11 +188,19 @@ export default function AdminProducts() {
                     {row.is_featured && <Star className="h-4 w-4 shrink-0 fill-gold text-gold" aria-label="Featured" />}
                   </p>
                   <p className="text-[15px] text-ink-soft">
-                    <span className="font-bold text-navy">{formatNaira(row.price)}</span> / {row.unit}
+                    <span className="font-bold text-navy">{formatNaira(row.price)}</span> {perLabel(row)}
                     <span className="mx-2 text-line">|</span>
                     {row.category}
                   </p>
-                  <p className="mt-0.5 text-sm text-ink-faint">Updated {timeAgo(row.updated_at || row.created_at)}</p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-ink-faint">
+                    {isSourcedToOrder(row) && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ice px-2 py-0.5 text-xs font-semibold text-ice-ink">
+                        <Clock className="h-3 w-3" /> {leadShort(row)}
+                      </span>
+                    )}
+                    {sizeLabel(row) && <span>{sizeLabel(row)}</span>}
+                    <span>Updated {timeAgo(row.updated_at || row.created_at)}</span>
+                  </p>
                 </div>
               </button>
 

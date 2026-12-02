@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Info, Minus, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Clock, Info, Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { WhatsAppIcon } from "../components/Brand";
 import { formatNaira } from "../lib/format";
 import { orderLink } from "../lib/whatsapp";
+import { trackWhatsAppClick } from "../lib/track";
+import { LEAD_TIMES, isPerKg, isSourcedToOrder, leadShort, perLabel, slowestLeadTime } from "../lib/pricing";
 import { DELIVERY_AREA } from "../config";
 
 const SAVED = "kufis-customer";
@@ -38,6 +40,7 @@ export default function Checkout() {
     } catch {
       /* ignore */
     }
+    trackWhatsAppClick("checkout");
     window.open(orderLink(items, subtotal, form), "_blank", "noopener");
     setSent(true);
   };
@@ -53,7 +56,7 @@ export default function Checkout() {
           WhatsApp has opened with your order written out. Press send there, and we'll reply with the total and delivery time.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <a href={orderLink(items, subtotal, form)} target="_blank" rel="noreferrer" className="btn-whatsapp">
+          <a data-wa="checkout" href={orderLink(items, subtotal, form)} target="_blank" rel="noreferrer" className="btn-whatsapp">
             <WhatsAppIcon /> Open WhatsApp again
           </a>
           <Link to="/" onClick={clear} className="btn-ghost">
@@ -118,6 +121,13 @@ export default function Checkout() {
             <label htmlFor="note" className="label">Anything else? (optional)</label>
             <textarea id="note" rows={3} placeholder="Gate colour, cut preferences, landmarks…" value={form.note} onChange={set("note")} className="field" />
           </div>
+          {slowestLeadTime(items) !== "today" && (
+            <p className="flex items-start gap-2.5 rounded-2xl bg-gold-soft p-4 text-[15px] text-[#6E4F16]">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+              Some items in your order are sourced for you: your full order will be{" "}
+              {LEAD_TIMES[slowestLeadTime(items)].short.toLowerCase()} after you send it. We'll agree the delivery day on WhatsApp.
+            </p>
+          )}
           <p className="flex items-start gap-2.5 rounded-2xl bg-ice/70 p-4 text-[15px] text-ice-ink">
             <Info className="mt-0.5 h-4 w-4 shrink-0" /> We deliver within {DELIVERY_AREA} only, so your order stays properly cold. We'll confirm the
             delivery fee on WhatsApp.
@@ -135,11 +145,15 @@ export default function Checkout() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold text-ink">{item.name}</p>
+                    <p className="text-xs text-ink-soft">
+                      {formatNaira(item.price)} {perLabel(item)}
+                      {isSourcedToOrder(item) && <span className="ml-1.5 font-semibold text-ice-ink">{leadShort(item)}</span>}
+                    </p>
                     <div className="mt-1 flex items-center gap-1">
                       <button type="button" onClick={() => updateQty(item.id, item.qty - 1)} className="grid h-7 w-7 place-items-center rounded-full ring-1 ring-line hover:bg-mist-soft" aria-label="One less">
                         <Minus className="h-3 w-3" />
                       </button>
-                      <span className="w-7 text-center text-sm font-semibold">{item.qty}</span>
+                      <span className="min-w-7 px-1 text-center text-sm font-semibold">{isPerKg(item) ? `${item.qty} kg` : item.qty}</span>
                       <button type="button" onClick={() => updateQty(item.id, item.qty + 1)} className="grid h-7 w-7 place-items-center rounded-full ring-1 ring-line hover:bg-mist-soft" aria-label="One more">
                         <Plus className="h-3 w-3" />
                       </button>

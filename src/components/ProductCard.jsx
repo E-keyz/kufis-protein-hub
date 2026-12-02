@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Plus } from "lucide-react";
+import { Check, Clock, Plus } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { formatNaira } from "../lib/format";
 import { flyToCart } from "../lib/motion";
+import { isSourcedToOrder, leadShort, perKgGuide, perLabel, sizeLabel } from "../lib/pricing";
 
 export default function ProductCard({ product, reveal }) {
   const { addItem } = useCart();
@@ -56,6 +57,11 @@ export default function ProductCard({ product, reveal }) {
         ) : product.badge ? (
           <span className="absolute left-2.5 top-2.5 rounded-full bg-gold-bright px-3 py-1 text-xs font-semibold text-navy-dark">{product.badge}</span>
         ) : null}
+        {!soldOut && isSourcedToOrder(product) && (
+          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-ice-ink shadow-tile">
+            <Clock className="h-3 w-3" /> {leadShort(product)}
+          </span>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-3 sm:px-2">
@@ -65,10 +71,12 @@ export default function ProductCard({ product, reveal }) {
             {product.name}
           </Link>
         </h3>
+        {sizeLabel(product) && <p className="mt-0.5 text-xs text-ink-soft sm:text-[13px]">{sizeLabel(product)}</p>}
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <p className="leading-tight">
             <span className="block text-[17px] font-bold text-navy sm:text-lg">{formatNaira(product.price)}</span>
-            <span className="text-xs text-ink-soft sm:text-sm">per {product.unit.replace(/^per /, "")}</span>
+            <span className="text-xs text-ink-soft sm:text-sm">{perLabel(product)}</span>
+            {perKgGuide(product) && <span className="block text-[11px] text-ink-faint sm:text-xs">{perKgGuide(product)}</span>}
           </p>
           <button
             onClick={add}

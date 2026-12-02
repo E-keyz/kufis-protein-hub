@@ -32,7 +32,12 @@ export function normalize(row) {
     name: row.name || "",
     category: row.category || "",
     price: Number(row.price) || 0,
-    unit: row.unit || "",
+    // Older rows may only say "1kg": treat those as priced per kg.
+    sold_by: row.sold_by || (/^\s*(per\s+)?1?\s*kg\s*$/i.test(row.unit || "") ? "kg" : "unit"),
+    unit: String(row.unit || "").replace(/^\s*per\s+/i, ""),
+    weight_min: row.weight_min != null ? Number(row.weight_min) : null,
+    weight_max: row.weight_max != null ? Number(row.weight_max) : null,
+    lead_time: row.lead_time || "today",
     badge: row.badge || "",
     description: row.description || "",
     origin: row.origin || "",

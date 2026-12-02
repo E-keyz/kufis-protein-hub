@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { Clock, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { formatNaira } from "../lib/format";
+import { LEAD_TIMES, isPerKg, isSourcedToOrder, leadShort, perLabel, sizeLabel, slowestLeadTime } from "../lib/pricing";
 
 export default function CartDrawer() {
   const { items, open, setOpen, updateQty, removeItem, subtotal, count } = useCart();
@@ -71,14 +72,20 @@ export default function CartDrawer() {
                       </button>
                     </div>
                     <p className="text-sm text-ink-soft">
-                      {formatNaira(item.price)} / {item.unit}
+                      {formatNaira(item.price)} {perLabel(item)}
+                      {sizeLabel(item) && <span className="block text-xs text-ink-faint">{sizeLabel(item)}</span>}
                     </p>
+                    {isSourcedToOrder(item) && (
+                      <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-ice px-2 py-0.5 text-[11px] font-semibold text-ice-ink">
+                        <Clock className="h-3 w-3" /> {leadShort(item)}
+                      </p>
+                    )}
                     <div className="mt-auto flex items-center justify-between pt-2">
                       <div className="flex items-center rounded-full bg-white ring-1 ring-line">
                         <button onClick={() => updateQty(item.id, item.qty - 1)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-mist-soft" aria-label="One less">
                           <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="w-7 text-center text-sm font-semibold">{item.qty}</span>
+                        <span className="min-w-7 px-1 text-center text-sm font-semibold">{isPerKg(item) ? `${item.qty} kg` : item.qty}</span>
                         <button onClick={() => updateQty(item.id, item.qty + 1)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-mist-soft" aria-label="One more">
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -95,6 +102,12 @@ export default function CartDrawer() {
                 <span className="font-display text-2xl text-ink">{formatNaira(subtotal)}</span>
               </div>
               <p className="mt-1 text-sm text-ink-faint">Delivery fee is confirmed on WhatsApp.</p>
+              {slowestLeadTime(items) !== "today" && (
+                <p className="mt-2 flex items-start gap-1.5 text-sm text-ice-ink">
+                  <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  Some items are sourced to order. Your full order: {LEAD_TIMES[slowestLeadTime(items)].short.toLowerCase()}.
+                </p>
+              )}
               <button
                 className="btn-primary mt-4 w-full py-3.5"
                 onClick={() => {

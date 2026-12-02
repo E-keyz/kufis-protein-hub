@@ -83,7 +83,7 @@ export default function Header() {
             </span>
             <span className="mt-0.5 hidden text-xs font-medium text-ink-soft sm:block">Cart</span>
           </button>
-          <a href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp px-4 py-2.5 sm:px-5" aria-label="Order on WhatsApp">
+          <a data-wa="header" href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp px-4 py-2.5 sm:px-5" aria-label="Order on WhatsApp">
             <WhatsAppIcon />
             <span className="hidden sm:inline">Order on WhatsApp</span>
           </a>

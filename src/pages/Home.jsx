@@ -162,7 +162,7 @@ function Shop({ products, loading, error, category, setCategory, query, setQuery
         <div className="mt-8 rounded-3xl bg-mist-soft p-10 text-center">
           <p className="font-display text-2xl font-bold text-ink">The shop couldn't load</p>
           <p className="mt-2 text-ink-soft">{error} Refresh the page, or order directly on WhatsApp.</p>
-          <a href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp mt-5">
+          <a data-wa="error" href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp mt-5">
             <WhatsAppIcon /> Order on WhatsApp
           </a>
         </div>
@@ -180,7 +180,7 @@ function Shop({ products, loading, error, category, setCategory, query, setQuery
             >
               Show everything
             </button>
-            <a href={whatsappLink(`Hello Kufi's, do you have ${query || category}?`)} target="_blank" rel="noreferrer" className="btn-whatsapp">
+            <a data-wa="search" href={whatsappLink(`Hello Kufi's, do you have ${query || category}?`)} target="_blank" rel="noreferrer" className="btn-whatsapp">
               <WhatsAppIcon /> Ask on WhatsApp
             </a>
           </div>
@@ -242,7 +242,7 @@ function About() {
           ))}
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp">
+          <a data-wa="about" href={helloLink()} target="_blank" rel="noreferrer" className="btn-whatsapp">
             <WhatsAppIcon /> Chat with us
           </a>
           <a href="#shop" className="btn-ghost">
@@ -272,6 +272,7 @@ function ProteinBank() {
           </h2>
           <p className="mt-4 max-w-md text-lg text-white/80">A smarter way to plan, buy and stock your favourite proteins. Tell us what goes in your package and we'll pack it.</p>
           <a
+            data-wa="bank"
             href={whatsappLink("Hello Kufi's, I'd like to build a Protein Bank package. Here's what I need:\n\n")}
             target="_blank"
             rel="noreferrer"
@@ -329,7 +330,7 @@ function HowItWorks() {
           <h3 className="font-display text-3xl font-bold">Planning a party or stocking the freezer?</h3>
           <p className="mt-2 max-w-lg text-white/75">We take bulk and event orders with friendly pricing. Tell us what you need.</p>
         </div>
-        <a href={whatsappLink("Hello Kufi's, I'd like to ask about a bulk order.")} target="_blank" rel="noreferrer" className="btn-gold shrink-0">
+        <a data-wa="bulk" href={whatsappLink("Hello Kufi's, I'd like to ask about a bulk order.")} target="_blank" rel="noreferrer" className="btn-gold shrink-0">
           <WhatsAppIcon /> Ask about bulk orders
         </a>
       </div>

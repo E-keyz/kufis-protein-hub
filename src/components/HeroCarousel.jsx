@@ -123,7 +123,7 @@ export default function HeroCarousel() {
                     <p className="mt-5 max-w-lg animate-rise text-lg leading-relaxed text-white/85 [animation-delay:.16s]">{s.text}</p>
                     <div className="mt-8 flex animate-rise flex-wrap gap-3 [animation-delay:.24s]">
                       {s.cta.href ? (
-                        <a href={s.cta.href} target="_blank" rel="noreferrer" tabIndex={active ? 0 : -1} className="btn bg-white px-7 py-3.5 text-navy-dark hover:bg-gold-bright">
+                        <a data-wa="hero" href={s.cta.href} target="_blank" rel="noreferrer" tabIndex={active ? 0 : -1} className="btn bg-white px-7 py-3.5 text-navy-dark hover:bg-gold-bright">
                           <WhatsAppIcon className="h-[18px] w-[18px] text-[#1FA855]" /> {s.cta.label}
                         </a>
                       ) : (

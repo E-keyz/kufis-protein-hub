@@ -92,7 +92,7 @@ export default function AdminLayout() {
       </div>
     );
   } else if (checking) {
-    body = <div className="py-24 text-center text-ink-soft">Checking your sign-in…</div>;
+    body = <div className="py-24 text-center font-medium text-white">Checking your sign-in…</div>;
   } else if (!userId || !isAdmin) {
     body = <AdminLogin onSignIn={signIn} notAdmin={Boolean(userId && !isAdmin)} onSignOut={signOut} />;
   } else {
@@ -103,7 +103,15 @@ export default function AdminLayout() {
 
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-shell">
+      <div className="relative isolate min-h-screen bg-shell">
+        {/* The lit shop sign as the backdrop: clear behind the sign-in card, softly faded behind the dashboard. */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[url('/brand/storefront.jpg')] bg-cover bg-center" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 -z-10 transition-colors duration-500 ${
+            signedIn ? "bg-shell/[.88] backdrop-blur-[2px]" : "bg-gradient-to-b from-navy-dark/70 via-navy-dark/45 to-navy-dark/75"
+          }`}
+        />
         {isDemo && (
           <div className="flex items-center justify-center gap-2 bg-ice px-4 py-2 text-center text-sm font-medium text-ice-ink">
             <FlaskConical className="h-4 w-4 shrink-0" />
