@@ -99,7 +99,7 @@ function Shop({ products, loading, error, category, setCategory, query, setQuery
   }, [products, category, query, sort]);
 
   return (
-    <section id="shop" className="mx-auto max-w-7xl scroll-mt-36 px-5 pt-16 sm:px-8 md:pt-20">
+    <section id="shop" className="mx-auto max-w-7xl scroll-mt-24 px-5 pt-16 sm:px-8 md:pt-20">
       <div data-reveal className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">{category === "All" ? "Today's market" : category}</h2>
@@ -206,7 +206,7 @@ const VALUES = [
 
 function About() {
   return (
-    <section id="about" className="mx-auto grid max-w-7xl scroll-mt-36 items-center gap-10 px-5 pt-20 sm:px-8 md:pt-28 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+    <section id="about" className="mx-auto grid max-w-7xl scroll-mt-24 items-center gap-10 px-5 pt-20 sm:px-8 md:pt-28 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
       <div data-reveal="left" className="group relative">
         <div className="overflow-hidden rounded-[32px] shadow-lift ring-1 ring-line">
           <img
@@ -311,7 +311,7 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section id="how" className="mx-auto max-w-7xl scroll-mt-36 px-5 pt-20 sm:px-8 md:pt-24">
+    <section id="how" className="mx-auto max-w-7xl scroll-mt-24 px-5 pt-20 sm:px-8 md:pt-24">
       <h2 data-reveal className="max-w-lg font-display text-4xl font-bold text-ink sm:text-5xl">Ordering takes about a minute.</h2>
       <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
         {STEPS.map((s, i) => (
