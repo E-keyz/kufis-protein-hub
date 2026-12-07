@@ -143,6 +143,53 @@
   animation: cart-land 0.55s ease-out;
 }
 
+/* ---------- Hero carousel ---------- */
+/* New photo: arrives slightly zoomed in and settles. */
+@keyframes hero-zoom {
+  from {
+    scale: 1.16;
+  }
+  to {
+    scale: 1.04;
+  }
+}
+/* Headline lines rise from behind an invisible edge (the mask is the wrapper's overflow). */
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em; /* room for italic descenders */
+}
+.hero-line > span {
+  display: block;
+  animation: hero-line 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes hero-line {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+.hero-in-left {
+  animation: hero-in-left 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes hero-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+.hero-fade-up {
+  animation: hero-fade-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

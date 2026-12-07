@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { WhatsAppIcon } from "./Brand";
@@ -41,7 +41,7 @@ const SLIDES = [
   },
 ];
 
-const INTERVAL = 6500;
+const INTERVAL = 4500; // how long each slide shows, in ms
 
 export default function HeroCarousel() {
   const [index, setIndex] = useState(0);
@@ -53,8 +53,22 @@ export default function HeroCarousel() {
 
   const [reduceMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // Autoplay is driven by the active dot's fill animation (onAnimationEnd below), so pausing on hover
-  // freezes the dot and the slide together. With reduced motion there's no autoplay.
+  // Autoplay: a timer that remembers how much time is left, so pausing (keyboard focus) and
+  // resuming carry on where they stopped. The active dot fills in step with it.
+  // With reduced motion there's no autoplay.
+  const remaining = useRef(INTERVAL);
+  useEffect(() => {
+    remaining.current = INTERVAL;
+  }, [index]);
+  useEffect(() => {
+    if (paused || reduceMotion) return;
+    const started = performance.now();
+    const id = setTimeout(() => go(index + 1), remaining.current);
+    return () => {
+      clearTimeout(id);
+      remaining.current = Math.max(0, remaining.current - (performance.now() - started));
+    };
+  }, [index, paused, reduceMotion, go]);
 
   const onKey = (e) => {
     if (e.key === "ArrowRight") go(index + 1);
@@ -66,9 +80,9 @@ export default function HeroCarousel() {
       className="relative h-[540px] overflow-hidden bg-black sm:h-[580px] lg:h-[620px]"
       aria-roledescription="carousel"
       aria-label="Highlights"
-      onMouseEnter={() => setPaused(true)}
+      // It keeps playing while the mouse is over it (the photo fills most of the screen, so pausing on
+      // hover would stop it for good). It pauses only for keyboard users moving through its buttons.
       onMouseLeave={(e) => {
-        setPaused(false);
         e.currentTarget.style.setProperty("--px", 0);
         e.currentTarget.style.setProperty("--py", 0);
       }}
@@ -79,7 +93,7 @@ export default function HeroCarousel() {
         e.currentTarget.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
         e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
       }}
-      onFocus={() => setPaused(true)}
+      onFocus={(e) => e.target.matches(":focus-visible") && setPaused(true)}
       onBlur={() => setPaused(false)}
       onKeyDown={onKey}
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
@@ -99,14 +113,19 @@ export default function HeroCarousel() {
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${count}`}
             aria-hidden={!active}
-            className={`absolute inset-0 transition-opacity duration-1000 ${active ? "z-10 opacity-100" : "z-0 opacity-0"}`}
+            className={`absolute inset-0 transition-opacity duration-700 ease-out ${active ? "z-10 opacity-100" : "z-0 opacity-0"}`}
           >
             <img
               src={s.image}
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
-              className={`h-full w-full object-cover transition-[transform,translate] duration-[7000ms,600ms] ease-out ${active ? "scale-105" : "scale-100"}`}
-              style={{ translate: "calc(var(--px, 0) * -24px) calc(var(--py, 0) * -16px)" }}
+              className="h-full w-full object-cover transition-[translate] duration-[600ms] ease-out"
+              style={{
+                translate: "calc(var(--px, 0) * -24px) calc(var(--py, 0) * -16px)",
+                // Each new photo arrives zoomed in and settles, so the change is easy to see.
+                animation: active ? `hero-zoom ${INTERVAL + 700}ms cubic-bezier(.2,.7,.2,1) both` : "none",
+                scale: active ? undefined : "1.04",
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-black/10" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
@@ -115,13 +134,22 @@ export default function HeroCarousel() {
               <div className="absolute inset-0 flex items-center">
                 <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-24">
                   <div className="max-w-2xl">
-                    <span className={`inline-block animate-rise rounded-full px-4 py-1.5 text-[13px] font-semibold tracking-wide ${s.tone}`}>{s.tag}</span>
-                    <h2 className="mt-5 animate-rise font-display text-[42px] font-bold leading-[1.05] text-white [animation-delay:.08s] sm:text-6xl lg:text-7xl">
-                      {s.title}
-                      <span className={`block italic ${s.accentClass}`}>{s.accent}</span>
+                    {/* Text entrance: label slides in, each headline line rises from behind a mask, then text and buttons */}
+                    <span className={`hero-in-left inline-block rounded-full px-4 py-1.5 text-[13px] font-semibold tracking-wide ${s.tone}`}>{s.tag}</span>
+                    <h2 className="mt-5 font-display text-[42px] font-bold leading-[1.05] text-white sm:text-6xl lg:text-7xl">
+                      <span className="hero-line">
+                        <span style={{ animationDelay: "120ms" }}>{s.title}</span>
+                      </span>
+                      <span className="hero-line">
+                        <span className={`italic ${s.accentClass}`} style={{ animationDelay: "260ms" }}>
+                          {s.accent}
+                        </span>
+                      </span>
                     </h2>
-                    <p className="mt-5 max-w-lg animate-rise text-lg leading-relaxed text-white/85 [animation-delay:.16s]">{s.text}</p>
-                    <div className="mt-8 flex animate-rise flex-wrap gap-3 [animation-delay:.24s]">
+                    <p className="hero-fade-up mt-5 max-w-lg text-lg leading-relaxed text-white/85" style={{ animationDelay: "420ms" }}>
+                      {s.text}
+                    </p>
+                    <div className="hero-fade-up mt-8 flex flex-wrap gap-3" style={{ animationDelay: "560ms" }}>
                       {s.cta.href ? (
                         <a data-wa="hero" href={s.cta.href} target="_blank" rel="noreferrer" tabIndex={active ? 0 : -1} className="btn bg-white px-7 py-3.5 text-navy-dark hover:bg-gold-bright">
                           <WhatsAppIcon className="h-[18px] w-[18px] text-[#1FA855]" /> {s.cta.label}
@@ -178,7 +206,6 @@ export default function HeroCarousel() {
                   animation: reduceMotion ? "none" : `dot-fill ${INTERVAL}ms linear forwards`,
                   animationPlayState: paused ? "paused" : "running",
                 }}
-                onAnimationEnd={() => go(index + 1)}
               />
             )}
           </button>
