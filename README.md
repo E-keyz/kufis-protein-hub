@@ -2,7 +2,7 @@
 
 The online shop for Kufi's Protein Hub: fresh seafood, chicken, turkey and beef, delivered cold across Kano.
 Shoppers fill a basket and send the order on WhatsApp. The owner manages products from a private admin panel.
-Built with React + Vite + Tailwind; products and photos live in Supabase. Hosted as a static site on Netlify.
+Built with React + Vite + Tailwind; products and photos live in Supabase. Hosted on Cloudflare (Workers) at https://kufisproteinhub.com.
 
 ## What's included
 - **Shop** (`/`): hero with featured products, search, categories, sorting, sold-out handling.
@@ -37,20 +37,14 @@ To try the admin without touching real data, run `npm run dev -- --mode practice
 5. Project Settings -> API: copy the Project URL and the publishable key (older projects: anon public key).
 6. Copy `.env.example` to `.env` and paste both values. Restart `npm run dev`.
 
-## 2. Netlify (current host)
-`netlify.toml` already sets the build command, output folder, Node version and the rule that makes product links and `/admin` work on refresh.
-1. Netlify -> Add new site -> Import an existing project -> GitHub -> pick this repo -> Deploy.
-2. Site configuration -> Environment variables: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
-3. Deploys -> Trigger deploy -> Deploy site (the values are baked in at build time, so redeploy after changing them).
+## 2. Cloudflare (current host: kufisproteinhub.com)
+The Cloudflare project **kufis-protein-hub** is connected to this GitHub repo, so every push to `main` rebuilds and publishes the site.
+- Build command: `npm run build`   Output directory: `dist`   (`.node-version` sets Node 22)
+- **Settings -> Build -> Variables and secrets:** `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. They must be *build* variables: they're baked in when the site is built, so rebuild (Deployments -> Retry build, or push) after changing them.
+- Product links and `/admin` work on refresh because the build has no 404 page, so Cloudflare serves the app for every address.
+- Custom domains: Settings -> Domains & Routes (`kufisproteinhub.com`; add `www.kufisproteinhub.com` too).
 
-Every push to the `main` branch redeploys automatically.
-
-## Alternative: Cloudflare Pages
-1. Push this folder to a GitHub repo.
-2. Cloudflare dashboard -> Workers & Pages -> Create -> Pages -> Connect to Git.
-3. Build command: `npm run build`   Output directory: `dist`
-4. Settings -> Variables: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for **Production** *before* deploying (they're baked in at build time; redeploy after changing them).
-5. Deploy. `.node-version` makes Cloudflare use Node 22.
+The earlier Netlify setup (`netlify.toml`) still works if you ever need it, but Netlify is no longer used.
 
 The publishable key is meant to be public; the security rules in `schema.sql` protect the data. Never put the `service_role` key in this project.
 
